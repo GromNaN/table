@@ -13,7 +13,7 @@ final class TableConfig
     {
     }
 
-    public function add(string $name, string $type, array $options): self
+    public function add(string $name, string $type, array $options = []): self
     {
         $this->columns[] = new ColumnConfig($name, $type, $options);
 
