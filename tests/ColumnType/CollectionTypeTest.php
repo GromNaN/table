@@ -2,6 +2,7 @@
 
 namespace MichaelKaefer\Table\Tests\ColumnType;
 
+use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
@@ -9,6 +10,10 @@ use MichaelKaefer\Table\Tests\Fixture\ColumnType\LinkType;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountryTag;
 use MichaelKaefer\Table\Tests\Fixture\RoomDesk;
 use MichaelKaefer\Table\Tests\Fixture\RoomDeskScreen;
+use MichaelKaefer\Table\Tables;
+use MichaelKaefer\Table\TableType\TableType;
+use Symfony\Component\OptionsResolver\Options;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\PropertyAccess\PropertyPath;
 
 final class CollectionTypeTest extends BaseColumnTypeTestCase
@@ -105,6 +110,45 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
         ])->vars['value'];
 
         $this->assertSame([['screen1', 'screen2'], ['screen3']], \array_map(self::cellValues(...), self::cellValues($entries)));
+    }
+
+    public function testEntryOptionsAreResolvedOncePerCell(): void
+    {
+        $entryType = new class extends AbstractColumnType {
+            public int $resolved = 0;
+
+            public function configureOptions(OptionsResolver $resolver): void
+            {
+                $resolver->setNormalizer('label', function (Options $options, mixed $value): mixed {
+                    ++$this->resolved;
+
+                    return $value;
+                });
+            }
+        };
+
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('[tags]', self::TESTED_TYPE, ['entry_type' => $entryType::class])
+            ->getTable();
+
+        $view = Tables::createTableFactoryBuilder()
+            ->addColumnType($entryType)
+            ->getTableViewFactory()
+            ->create($table, [['tags' => ['a', 'b', 'c']]]);
+
+        $this->assertSame(['a', 'b', 'c'], self::cellValues($view->vars['body'][0][0]->vars['value']));
+        $this->assertSame(1, $entryType->resolved);
+    }
+
+    public function testIndexIsNotUsedAsPropertyPath(): void
+    {
+        // Entries used to be read with their index as property path, so the
+        // first entry yielded its property "0" instead of the entry itself
+        $entry = (object) ['0' => 'property'];
+
+        $entries = $this->createCellView(self::TESTED_TYPE, [$entry])->vars['value'];
+
+        $this->assertSame([$entry], self::cellValues($entries));
     }
 
     public function testNotIterable(): void

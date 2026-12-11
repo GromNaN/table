@@ -20,8 +20,12 @@ final readonly class CellViewFactory
     /**
      * Resolves the options of a column once, so that the cells of all rows can
      * be built with createCell() without resolving them again.
+     *
+     * Without a name (e.g. entries of CollectionType) there is no implicit
+     * property path, so the whole value is used unless "property_path" or
+     * "getter" is set.
      */
-    public function resolveColumn(string|int $name, string $columnType, array $options): ResolvedColumn
+    public function resolveColumn(string|int|null $name, string $columnType, array $options): ResolvedColumn
     {
         $resolvedType = $this->tableRegistry->getColumnType($columnType);
 
@@ -41,7 +45,7 @@ final readonly class CellViewFactory
             // If neither the property path nor a getter is readable, the whole row is
             // passed on as the value. This is intentional and relied upon by columns
             // without a matching property (e.g. link, menu or delete columns that need
-            // the whole object) and by CollectionType entries (named 0, 1, ...).
+            // the whole object).
             // Downside: a typo in a column name silently yields the whole row instead
             // of an error. Throwing here would require 'property_path' => false on all
             // of those columns, which is why it is not done.
@@ -74,7 +78,7 @@ final readonly class CellViewFactory
         ]);
     }
 
-    private function propertyPath(string|int $name, array $options): ?PropertyPathInterface
+    private function propertyPath(string|int|null $name, array $options): ?PropertyPathInterface
     {
         // An explicit getter takes precedence over the property path
         if (null !== $options['getter']) {
@@ -85,11 +89,10 @@ final readonly class CellViewFactory
             return $options['property_path'];
         }
 
-        if (false === $options['property_path']) {
+        if (false === $options['property_path'] || null === $name) {
             return null;
         }
 
-        // Entries of CollectionType are named by their (integer) index
         return new PropertyPath((string) $name);
     }
 

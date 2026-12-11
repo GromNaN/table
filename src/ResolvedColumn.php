@@ -11,10 +11,11 @@ use Symfony\Component\PropertyAccess\PropertyPathInterface;
 final readonly class ResolvedColumn
 {
     /**
-     * @param string $type The column type as given when the column was added
+     * @param string|int|null $name The name of the column, null for entries of CollectionType
+     * @param string          $type The column type as given when the column was added
      */
     public function __construct(
-        public string|int $name,
+        public string|int|null $name,
         public string $type,
         public ResolvedColumnType $resolvedType,
         public array $options,
