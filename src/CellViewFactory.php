@@ -55,6 +55,7 @@ final readonly class CellViewFactory
         return new CellView([
             'value' => $options['label'] ?? $name,
             'head' => true,
+            'attr' => $options['label_attr'],
             'priority' => $options['priority'],
             'block_prefixes' => ['text'],
         ]);

@@ -16,6 +16,7 @@ final class ColumnType extends AbstractColumnType
         $resolver
             ->setDefaults([
                 'label' => null,
+                'label_attr' => [],
                 'head' => false,
                 'attr' => [],
                 'property_path' => null,
@@ -26,6 +27,7 @@ final class ColumnType extends AbstractColumnType
                 'transformer' => null,
             ])
             ->setAllowedTypes('label', ['string', 'null', TranslatableInterface::class])
+            ->setAllowedTypes('label_attr', 'array')
             ->setAllowedTypes('head', 'boolean')
             ->setAllowedTypes('attr', 'array')
             ->setAllowedTypes('property_path', ['boolean', 'null', 'string', PropertyPathInterface::class])
@@ -41,6 +43,8 @@ final class ColumnType extends AbstractColumnType
 
                 return $value;
             })
+            ->setInfo('attr', 'The HTML attributes of the body cells')
+            ->setInfo('label_attr', 'The HTML attributes of the head and foot cells')
             ->setInfo('priority', 'The column rendering priority (higher priorities will be rendered first)');
     }
 

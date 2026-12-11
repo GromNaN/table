@@ -343,10 +343,37 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable($expected, $table, []);
     }
 
+    public function testLabelAttr(): void
+    {
+        $table = $this->tableFactory->create(TableType::class)
+            ->add('[price]', ColumnType\TextType::class, [
+                'label' => 'Price',
+                'attr' => ['class' => 'text-end'],
+                'label_attr' => ['class' => 'text-end', 'data-sort' => 'price'],
+            ]);
+
+        $expected = <<<HTML
+            <table>
+                <thead>
+                    <tr>
+                        <th class="text-end" data-sort="price">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-end">12.50</td>
+                    </tr>
+                </tbody>
+            </table>
+            HTML;
+
+        $this->assertTable($expected, $table, [['price' => '12.50']]);
+    }
+
     public function testFoot(): void
     {
         $table = $this->tableFactory->create(TableType::class, ['head' => false, 'foot' => true, 'foot_attr' => ['class' => 'foot_attr']])
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name', 'label_attr' => ['class' => 'label_attr']]);
 
         $expected = <<<HTML
             <table>
@@ -357,7 +384,7 @@ final class TwigRendererTest extends TableIntegrationTestCase
                 </tbody>
                 <tfoot class="foot_attr">
                     <tr>
-                        <th>Name</th>
+                        <th class="label_attr">Name</th>
                     </tr>
                 </tfoot>
             </table>

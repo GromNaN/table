@@ -39,6 +39,27 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $this->assertSame('Label', $view->vars['value']);
     }
 
+    public function testLabelAttr(): void
+    {
+        $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['label_attr' => ['class' => 'foo']] + $this->getTestOptions());
+
+        $this->assertSame(['class' => 'foo'], $view->vars['attr']);
+    }
+
+    public function testAttrIsNotAppliedToHeadCell(): void
+    {
+        $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['attr' => ['class' => 'foo']] + $this->getTestOptions());
+
+        $this->assertSame([], $view->vars['attr']);
+    }
+
+    public function testLabelAttrIsNotAppliedToBodyCell(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, $this->getValidData(), ['label_attr' => ['class' => 'foo']] + $this->getTestOptions());
+
+        $this->assertSame([], $view->vars['attr']);
+    }
+
     public function testTranslatableLabel(): void
     {
         $label = new class implements TranslatableInterface {
