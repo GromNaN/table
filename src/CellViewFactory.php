@@ -14,12 +14,29 @@ final readonly class CellViewFactory
 
     public function create(string|int $name, string $columnType, mixed $value, array $options, CellContext $context): CellView
     {
-        $columnType = $this->tableRegistry->getColumnType($columnType);
+        return $this->createCell($this->resolveColumn($name, $columnType, $options), $value, $context);
+    }
 
-        $options = $this->resolve($columnType, $options);
+    /**
+     * Resolves the options of a column once, so that the cells of all rows can
+     * be built with createCell() without resolving them again.
+     */
+    public function resolveColumn(string|int $name, string $columnType, array $options): ResolvedColumn
+    {
+        $resolvedType = $this->tableRegistry->getColumnType($columnType);
+
+        $options = $this->resolve($resolvedType, $options);
+
+        return new ResolvedColumn($name, $columnType, $resolvedType, $options, $this->propertyPath($name, $options));
+    }
+
+    public function createCell(ResolvedColumn $column, mixed $value, CellContext $context): CellView
+    {
+        $columnType = $column->resolvedType;
+        $options = $column->options;
 
         if (\is_object($value) || \is_array($value)) {
-            $propertyPath = $this->propertyPath($name, $options);
+            $propertyPath = $column->propertyPath;
 
             // If neither the property path nor a getter is readable, the whole row is
             // passed on as the value. This is intentional and relied upon by columns
@@ -46,17 +63,13 @@ final readonly class CellViewFactory
         return $cellView;
     }
 
-    public function createHeadOrFoot(string|int $name, string $columnType, array $options): CellView
+    public function createHeadOrFootCell(ResolvedColumn $column): CellView
     {
-        $columnType = $this->tableRegistry->getColumnType($columnType);
-
-        $options = $this->resolve($columnType, $options);
-
         return new CellView([
-            'value' => $options['label'] ?? $name,
+            'value' => $column->options['label'] ?? $column->name,
             'head' => true,
-            'attr' => $options['label_attr'],
-            'priority' => $options['priority'],
+            'attr' => $column->options['label_attr'],
+            'priority' => $column->options['priority'],
             'block_prefixes' => ['text'],
         ]);
     }

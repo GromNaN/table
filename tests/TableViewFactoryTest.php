@@ -2,6 +2,7 @@
 
 namespace MichaelKaefer\Table\Tests;
 
+use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\AbstractTableType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
@@ -9,8 +10,12 @@ use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\CellException;
 use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\TableType\TableType;
+use MichaelKaefer\Table\TableViewFactory;
+use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\Test\TableIntegrationTestCase;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use Symfony\Component\OptionsResolver\Options;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class TableViewFactoryTest extends TableIntegrationTestCase
 {
@@ -98,6 +103,54 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
 
             $this->assertSame(\sprintf('Could not build the cell of column "[children]" (%s) in row "0": Could not build the cell of column "[date]" (%s) in row "0": Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".', TableColumnType::class, DateTimeType::class), $e->getMessage());
         }
+    }
+
+    public function testOptionsAreResolvedOncePerColumn(): void
+    {
+        $columnType = new class extends AbstractColumnType {
+            public int $resolved = 0;
+
+            public function configureOptions(OptionsResolver $resolver): void
+            {
+                $resolver->setNormalizer('label', function (Options $options, mixed $value): mixed {
+                    ++$this->resolved;
+
+                    return $value;
+                });
+            }
+        };
+
+        $table = $this->tableFactory->createBuilder(TableType::class, ['foot' => true])
+            ->add('[name]', $columnType::class)
+            ->getTable();
+
+        $view = $this->createTableViewFactory($columnType)->create($table, [['name' => 'a'], ['name' => 'b'], ['name' => 'c']]);
+
+        $this->assertSame([['a'], ['b'], ['c']], self::rowValues($view->vars['body']));
+        $this->assertSame(1, $columnType->resolved);
+    }
+
+    public function testInvalidOptionsThrowWithoutRows(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', TextType::class, ['foo' => 'bar'])
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, []);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('name', $e->column);
+            $this->assertNull($e->row);
+            $this->assertInstanceOf(UndefinedOptionsException::class, $e->getPrevious());
+        }
+    }
+
+    private function createTableViewFactory(AbstractColumnType $columnType): TableViewFactory
+    {
+        return Tables::createTableFactoryBuilder()
+            ->addColumnType($columnType)
+            ->getTableViewFactory();
     }
 
     protected function getTableTypes(): array

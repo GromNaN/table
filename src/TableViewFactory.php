@@ -12,38 +12,70 @@ final readonly class TableViewFactory
 
     public function create(TableConfig $table, iterable $iterable): TableView
     {
-        $head = $table->options['head'] ? $this->createHeadOrFootRows($table->columns) : [];
-        $body = $this->createBodyRows($table->columns, $iterable, new CellContext($this->cellViewFactory, $this->tableFactory, $this));
-        $foot = $table->options['foot'] ? $this->createHeadOrFootRows($table->columns) : [];
+        $columns = $this->resolveColumns($table->columns);
 
         return new TableView([
             'attr' => $table->options['attr'],
             'head_attr' => $table->options['head_attr'],
             'body_attr' => $table->options['body_attr'],
             'foot_attr' => $table->options['foot_attr'],
-            'head' => $this->sort($head),
-            'body' => $this->sort($body),
-            'foot' => $this->sort($foot),
+            'head' => $table->options['head'] ? [$this->createHeadOrFootRow($columns)] : [],
+            'body' => $this->createBodyRows($columns, $iterable, new CellContext($this->cellViewFactory, $this->tableFactory, $this)),
+            'foot' => $table->options['foot'] ? [$this->createHeadOrFootRow($columns)] : [],
         ]);
     }
 
-    private function createHeadOrFootRows(array $columns): array
+    /**
+     * Resolves the options of every column once and sorts the columns by
+     * priority, as both are the same for all rows.
+     *
+     * @param array<int, ColumnConfig> $columns
+     *
+     * @return array<int, ResolvedColumn>
+     */
+    private function resolveColumns(array $columns): array
+    {
+        $resolvedColumns = [];
+
+        foreach ($columns as $column) {
+            try {
+                $resolvedColumns[] = $this->cellViewFactory->resolveColumn($column->name, $column->type, $column->options);
+            } catch (\Throwable $e) {
+                throw new CellException($column->name, $column->type, null, $e);
+            }
+        }
+
+        // Higher priorities first, otherwise in the order the columns were added (usort() is stable)
+        \usort($resolvedColumns, static fn (ResolvedColumn $a, ResolvedColumn $b): int => $b->options['priority'] <=> $a->options['priority']);
+
+        return $resolvedColumns;
+    }
+
+    /**
+     * @param array<int, ResolvedColumn> $columns
+     *
+     * @return array<int, CellView>
+     */
+    private function createHeadOrFootRow(array $columns): array
     {
         $row = [];
 
         foreach ($columns as $column) {
             try {
-                $cell = $this->cellViewFactory->createHeadOrFoot($column->name, $column->type, $column->options);
+                $row[] = $this->cellViewFactory->createHeadOrFootCell($column);
             } catch (\Throwable $e) {
-                throw new CellException($column->name, $column->type, null, $e);
+                throw new CellException((string) $column->name, $column->type, null, $e);
             }
-
-            $row[$cell->vars['priority']][] = $cell;
         }
 
-        return [$row];
+        return $row;
     }
 
+    /**
+     * @param array<int, ResolvedColumn> $columns
+     *
+     * @return array<int, array<int, CellView>>
+     */
     private function createBodyRows(array $columns, iterable $iterable, CellContext $context): array
     {
         $rows = [];
@@ -53,30 +85,10 @@ final readonly class TableViewFactory
 
             foreach ($columns as $column) {
                 try {
-                    $cell = $this->cellViewFactory->create($column->name, $column->type, $item, $column->options, $context);
+                    $row[] = $this->cellViewFactory->createCell($column, $item, $context);
                 } catch (\Throwable $e) {
-                    throw new CellException($column->name, $column->type, $rowKey, $e);
+                    throw new CellException((string) $column->name, $column->type, $rowKey, $e);
                 }
-
-                $row[$cell->vars['priority']][] = $cell;
-            }
-
-            $rows[] = $row;
-        }
-
-        return $rows;
-    }
-
-    private function sort(array $unsortedRows): array
-    {
-        $rows = [];
-
-        foreach ($unsortedRows as $unsortedRow) {
-            \krsort($unsortedRow);
-
-            $row = [];
-            foreach ($unsortedRow as $cells) {
-                $row = \array_merge($row, $cells);
             }
 
             $rows[] = $row;
