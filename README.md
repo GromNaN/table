@@ -15,9 +15,11 @@ You can use attributes for any PHP object to configure the table:
 ```php
 namespace App\Entity;
 
+use Doctrine\Common\Collections\Collection;
 use MichaelKaefer\Table\Attribute\AsTableType;
 use MichaelKaefer\Table\Attribute\TableColumn;
 use MichaelKaefer\Table\ColumnType\BooleanType;
+use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 
 #[AsTableType]
@@ -31,7 +33,7 @@ final class Book
         public string $title,
 
         #[TableColumn(CollectionType::class)]
-        private Collection $categories;
+        private Collection $categories,
     ) {
     }
 }
