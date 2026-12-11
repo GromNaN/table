@@ -7,9 +7,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 interface ColumnTypeExtensionInterface
 {
     /**
-     * @return string[]
+     * Not static so that the extended types can depend on injected services.
+     *
+     * @return iterable<string>
      */
-    public static function getExtendedTypes(): iterable;
+    public function getExtendedTypes(): iterable;
 
     public function configureOptions(OptionsResolver $resolver): void;
 

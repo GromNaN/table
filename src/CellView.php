@@ -9,6 +9,7 @@ final class CellView
      *     value: mixed,
      *     attr: array,
      *     head: bool,
+     *     priority: int,
      *     block_prefixes: array<int, string>,
      * }
      */

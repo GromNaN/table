@@ -86,7 +86,7 @@ final class TableRegistry
         $extensions = [];
 
         foreach ($this->columnTypeExtensions as $extension) {
-            foreach ($extension::getExtendedTypes() as $extendedType) {
+            foreach ($extension->getExtendedTypes() as $extendedType) {
                 if ($extendedType === $columnType) {
                     $extensions[] = $extension;
                 }

@@ -338,7 +338,7 @@ use MichaelKaefer\Table\ColumnType\BooleanType;
 
 final class BooleanExtension extends AbstractColumnTypeExtension
 {
-    public static function getExtendedTypes(): iterable
+    public function getExtendedTypes(): iterable
     {
         yield BooleanType::class;
     }

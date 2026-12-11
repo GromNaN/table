@@ -8,7 +8,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class BooleanTypeExtension extends AbstractColumnTypeExtension
 {
-    public static function getExtendedTypes(): iterable
+    public function getExtendedTypes(): iterable
     {
         yield BooleanType::class;
     }

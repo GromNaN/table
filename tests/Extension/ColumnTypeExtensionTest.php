@@ -19,7 +19,7 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
         return [
             new BooleanTypeExtension(),
             new class extends AbstractColumnTypeExtension {
-                public static function getExtendedTypes(): iterable
+                public function getExtendedTypes(): iterable
                 {
                     yield TextType::class;
                 }

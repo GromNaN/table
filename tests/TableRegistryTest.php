@@ -75,7 +75,7 @@ final class TableRegistryTest extends TestCase
     {
         $extension = new BooleanTypeExtension();
         $otherExtension = new class extends AbstractColumnTypeExtension {
-            public static function getExtendedTypes(): iterable
+            public function getExtendedTypes(): iterable
             {
                 yield TextType::class;
             }
