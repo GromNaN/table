@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 
-class AsTableTypePass implements CompilerPassInterface
+final class AsTableTypePass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
@@ -34,7 +34,7 @@ class AsTableTypePass implements CompilerPassInterface
 
             foreach ($asTableType->columns as $column) {
                 if (!$column->name) {
-                    throw new \InvalidArgumentException(\sprintf('Columns defined in "%s" must set a "name".', TableColumn::class));
+                    throw new InvalidArgumentException(\sprintf('Columns defined in "%s" of "%s" must set a "name".', TableColumn::class, $reflector->getName()));
                 }
 
                 $columns[$column->name] = [
@@ -52,7 +52,7 @@ class AsTableTypePass implements CompilerPassInterface
                 $tableColumn = $property->getAttributes(TableColumn::class)[0]->newInstance();
 
                 if (isset($tableColumn->options['property_path'])) {
-                    throw new \InvalidArgumentException(\sprintf('Option "property_path" is not allowed in "%s".', TableColumn::class));
+                    throw new InvalidArgumentException(\sprintf('Option "property_path" is not allowed in "%s" of "%s::$%s".', TableColumn::class, $reflector->getName(), $property->getName()));
                 }
 
                 $columnOptions = ['property_path' => $property->getName()] + $tableColumn->options;

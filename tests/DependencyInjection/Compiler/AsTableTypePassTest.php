@@ -93,16 +93,16 @@ final class AsTableTypePassTest extends TestCase
 
     public function testAttributeColumnWithoutName(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessageIs('Columns defined in "MichaelKaefer\Table\Attribute\TableColumn" must set a "name".');
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(\sprintf('Columns defined in "MichaelKaefer\Table\Attribute\TableColumn" of "%s" must set a "name".', ColumnWithoutName::class));
 
         $this->process(ColumnWithoutName::class);
     }
 
     public function testPropertyPathIsNotAllowedOnProperties(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessageIs('Option "property_path" is not allowed in "MichaelKaefer\Table\Attribute\TableColumn".');
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(\sprintf('Option "property_path" is not allowed in "MichaelKaefer\Table\Attribute\TableColumn" of "%s::$name".', PropertyWithPropertyPath::class));
 
         $this->process(PropertyWithPropertyPath::class);
     }
