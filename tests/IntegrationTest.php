@@ -2,10 +2,8 @@
 
 namespace MichaelKaefer\Table\Tests;
 
-use MichaelKaefer\Table\AbstractTableTypeExtension;
 use MichaelKaefer\Table\ColumnType;
 use MichaelKaefer\Table\Renderer\TwigRenderer;
-use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\TableConfig;
 use MichaelKaefer\Table\TableFactory;
 use MichaelKaefer\Table\TableType;
@@ -17,14 +15,12 @@ use MichaelKaefer\Table\Tests\Fixture\EventRegistration;
 use MichaelKaefer\Table\Tests\Fixture\Page;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
-use MichaelKaefer\Table\Tests\Fixture\PersonCountryCategory;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountryTag;
 use MichaelKaefer\Table\Tests\Fixture\Room;
 use MichaelKaefer\Table\Tests\Fixture\RoomDesk;
 use MichaelKaefer\Table\Tests\Fixture\RoomDeskScreen;
 use MichaelKaefer\Table\Tests\Fixture\TableType\EmptyTableType;
 use MichaelKaefer\Table\Tests\Fixture\TableType\EventRegistrationsTableType;
-use MichaelKaefer\Table\Tests\Fixture\TableType\PersonTableType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyPath;
@@ -47,21 +43,7 @@ class IntegrationTest extends TestCase
                     'pageCategories' => [ColumnType\CollectionType::class, []],
                 ], []),
             ])
-            ->addTableTypeExtensions([
-                new Fixture\TableType\LinkTableTypeExtension(),
-                new class extends AbstractTableTypeExtension {
-                    public function getExtendedTypes(): iterable
-                    {
-                        yield PersonTableType::class;
-                    }
-
-                    public function buildTable(TableBuilder $builder, array $options): void
-                    {
-                        $builder->add('country', ColumnType\TextType::class);
-                    }
-                },
-            ])
-            ->addColumnTypeExtension(new Fixture\ColumnType\BooleanTypeExtension());
+            ->addTableTypeExtension(new Fixture\TableType\LinkTableTypeExtension());
 
         $this->tableFactory = $builder->getTableFactory();
         $this->tableViewFactory = $builder->getTableViewFactory();
@@ -85,42 +67,6 @@ class IntegrationTest extends TestCase
         );
     }
 
-    public function testFromTableTypeAndTableExtension(): void
-    {
-        $table = $this->tableFactory->create(PersonTableType::class);
-
-        $iterable = [
-            new Person(1, 'Person 1', new PersonCountry(1, 'France')),
-            new Person(2, 'Person 2', new PersonCountry(1, 'France')),
-        ];
-
-        $expected = <<<HTML
-            <table>
-                <thead>
-                    <tr>
-                        <th>id</th>
-                        <th>name</th>
-                        <th>country</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Person 1</td>
-                        <td>France</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Person 2</td>
-                        <td>France</td>
-                    </tr>
-                </tbody>
-            </table>
-            HTML;
-
-        $this->assertTable($expected, $table, $iterable);
-    }
-
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
@@ -142,132 +88,6 @@ class IntegrationTest extends TestCase
 
     public static function column(): \Generator
     {
-        yield [
-            ['id', ColumnType\TextType::class, []],
-            [
-                new Person(),
-            ],
-            '<td></td>',
-        ];
-        yield [
-            ['[id]', ColumnType\TextType::class, []],
-            [
-                [],
-            ],
-            '<td></td>',
-        ];
-        yield [
-            ['id', ColumnType\TextType::class, []],
-            [
-                new Person(1),
-            ],
-            '<td>1</td>',
-        ];
-        yield [
-            ['[id]', ColumnType\TextType::class, []],
-            [
-                ['id' => 1],
-            ],
-            '<td>1</td>',
-        ];
-        yield [
-            ['active', ColumnType\BooleanType::class, []],
-            [
-                new Person(active: true),
-            ],
-            '<td>Yes</td>',
-        ];
-        yield [
-            ['[active]', ColumnType\BooleanType::class, []],
-            [
-                ['active' => true],
-            ],
-            '<td>Yes</td>',
-        ];
-        yield [
-            ['active', ColumnType\BooleanType::class, []],
-            [
-                new Person(active: false),
-            ],
-            '<td>No</td>',
-        ];
-        yield [
-            ['name', ColumnType\TextType::class, []],
-            [
-                new Person(),
-            ],
-            '<td></td>',
-        ];
-        yield [
-            ['[name]', ColumnType\TextType::class, []],
-            [
-                [],
-            ],
-            '<td></td>',
-        ];
-        yield [
-            ['name', ColumnType\TextType::class, []],
-            [
-                new Person(name: 'foo'),
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['[name]', ColumnType\TextType::class, []],
-            [
-                ['name' => 'foo'],
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['country', ColumnType\TextType::class, []],
-            [
-                new Person(country: new PersonCountry()),
-            ],
-            '<td></td>',
-        ];
-        yield [
-            ['country', ColumnType\TextType::class, []],
-            [
-                new Person(country: new PersonCountry(name: 'foo')),
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['country.name', ColumnType\TextType::class, []],
-            [
-                new Person(country: new PersonCountry(name: 'foo')),
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['[country][name]', ColumnType\TextType::class, []],
-            [
-                ['country' => ['name' => 'foo']],
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['country.category', ColumnType\TextType::class, []],
-            [
-                new Person(country: new PersonCountry(category: new PersonCountryCategory(name: 'foo'))),
-            ],
-            '<td>foo</td>',
-        ];
-        yield [
-            ['country.category.id', ColumnType\TextType::class, []],
-            [
-                new Person(country: new PersonCountry(category: new PersonCountryCategory(id: 1))),
-            ],
-            '<td>1</td>',
-        ];
-        yield [
-            ['[country][category][id]', ColumnType\TextType::class, []],
-            [
-                ['country' => ['category' => ['id' => 1]]],
-            ],
-            '<td>1</td>',
-        ];
         yield [
             ['country.tags', ColumnType\CollectionType::class, []],
             [

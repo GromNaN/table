@@ -50,7 +50,7 @@ final class DateTimeTypeTest extends BaseColumnTypeTestCase
     public function testInvalidData(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".');
+        $this->expectExceptionMessageIs('Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".');
 
         $this->createCellView(self::TESTED_TYPE, 'foo');
     }

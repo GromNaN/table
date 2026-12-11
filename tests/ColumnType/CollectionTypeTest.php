@@ -111,7 +111,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
     public function testNotIterable(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('The given value is not iterable. Value is of type string.');
+        $this->expectExceptionMessageIs('The given value is not iterable. Value is of type string.');
 
         $this->createCellView(self::TESTED_TYPE, 'foo');
     }

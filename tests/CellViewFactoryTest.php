@@ -1,0 +1,85 @@
+<?php
+
+namespace MichaelKaefer\Table\Tests;
+
+use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Test\ColumnTypeTestCase;
+use MichaelKaefer\Table\Tests\Fixture\Person;
+use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
+use MichaelKaefer\Table\Tests\Fixture\PersonCountryCategory;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class CellViewFactoryTest extends ColumnTypeTestCase
+{
+    #[DataProvider('propertyPath')]
+    public function testPropertyPath(string $name, object|array $row, mixed $expected): void
+    {
+        $this->assertSame($expected, $this->createCellViewFromRow(TextType::class, $row, $name)->vars['value']);
+    }
+
+    public static function propertyPath(): \Generator
+    {
+        yield ['id', new Person(), null];
+        yield ['[id]', [], null];
+        yield ['id', new Person(1), 1];
+        yield ['[id]', ['id' => 1], 1];
+        yield ['name', new Person(), null];
+        yield ['[name]', [], null];
+        yield ['name', new Person(name: 'foo'), 'foo'];
+        yield ['[name]', ['name' => 'foo'], 'foo'];
+        yield ['country', new Person(country: $country = new PersonCountry()), $country];
+        yield ['country', new Person(country: $country = new PersonCountry(name: 'foo')), $country];
+        yield ['country.name', new Person(country: new PersonCountry(name: 'foo')), 'foo'];
+        yield ['[country][name]', ['country' => ['name' => 'foo']], 'foo'];
+        yield ['country.category', new Person(country: new PersonCountry(category: $category = new PersonCountryCategory(name: 'foo'))), $category];
+        yield ['country.category.id', new Person(country: new PersonCountry(category: new PersonCountryCategory(id: 1))), 1];
+        yield ['[country][category][id]', ['country' => ['category' => ['id' => 1]]], 1];
+        yield ['[country][category][id]', ['country' => []], null];
+    }
+
+    public function testNotReadablePropertyPathPassesRow(): void
+    {
+        $person = new Person();
+
+        $this->assertSame($person, $this->createCellViewFromRow(TextType::class, $person, 'foo')->vars['value']);
+    }
+
+    public function testScalarRowIsPassedThrough(): void
+    {
+        $this->assertSame('foo', $this->createCellViewFromRow(TextType::class, 'foo', 'bar')->vars['value']);
+    }
+
+    public function testGetterIsUsedIfPropertyPathIsNotReadable(): void
+    {
+        $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'label', [
+            'getter' => static fn (Person $person): string => \strtoupper($person->name),
+        ]);
+
+        $this->assertSame('FOO', $view->vars['value']);
+    }
+
+    public function testPropertyPathTakesPrecedenceOverGetter(): void
+    {
+        $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'name', [
+            'getter' => static fn (Person $person): string => \strtoupper($person->name),
+        ]);
+
+        $this->assertSame('foo', $view->vars['value']);
+    }
+
+    public function testDataTakesPrecedenceOverRow(): void
+    {
+        $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'name', ['data' => 'bar']);
+
+        $this->assertSame('bar', $view->vars['value']);
+    }
+
+    public function testTransformerRunsBeforeType(): void
+    {
+        $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'name', [
+            'transformer' => static fn (string $name): string => $name.'!',
+        ]);
+
+        $this->assertSame('foo!', $view->vars['value']);
+    }
+}
