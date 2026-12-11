@@ -1,0 +1,119 @@
+<?php
+
+namespace MichaelKaefer\Table\Tests\DependencyInjection\Compiler;
+
+use MichaelKaefer\Table\ColumnType\BooleanType;
+use MichaelKaefer\Table\ColumnType\CollectionType;
+use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\DependencyInjection\Compiler\AsTableTypePass;
+use MichaelKaefer\Table\Tables;
+use MichaelKaefer\Table\TableType\DataClassType;
+use MichaelKaefer\Table\Tests\Fixture\AsTableType\Article;
+use MichaelKaefer\Table\Tests\Fixture\AsTableType\ColumnWithoutName;
+use MichaelKaefer\Table\Tests\Fixture\AsTableType\PropertyWithPropertyPath;
+use MichaelKaefer\Table\Tests\Fixture\Book;
+use MichaelKaefer\Table\Tests\Fixture\Page;
+use MichaelKaefer\Table\Tests\Fixture\Person;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+
+final class AsTableTypePassTest extends TestCase
+{
+    public function testPropertyColumns(): void
+    {
+        $definition = $this->process(Page::class);
+
+        $this->assertSame(DataClassType::class, $definition->getClass());
+        $this->assertSame([['key' => Page::class]], $definition->getTag('table.table_type'));
+        $this->assertSame([
+            Page::class,
+            [
+                'id' => [TextType::class, ['property_path' => 'id']],
+                'name' => [TextType::class, ['property_path' => 'name']],
+                'pageCategories' => [CollectionType::class, ['property_path' => 'pageCategories']],
+            ],
+            [],
+        ], $definition->getArguments());
+    }
+
+    public function testOptions(): void
+    {
+        $this->assertSame([Book::class, [], ['head' => false]], $this->process(Book::class)->getArguments());
+    }
+
+    public function testAttributeAndPropertyColumns(): void
+    {
+        [$class, $columns, $options] = $this->process(Article::class)->getArguments();
+
+        $this->assertSame(Article::class, $class);
+        $this->assertSame(['attr' => ['class' => 'articles']], $options);
+        $this->assertSame([
+            'title_upper' => [TextType::class, ['getter' => [Article::class, 'upperTitle'], 'property_path' => false]],
+            'published' => [BooleanType::class, []],
+            'title' => [TextType::class, ['property_path' => 'title', 'label' => 'Title']],
+            'created' => [DateTimeType::class, ['property_path' => 'createdAt', 'format' => 'Y-m-d']],
+        ], $columns);
+    }
+
+    public function testCreatedTableType(): void
+    {
+        $builder = Tables::createTableFactoryBuilder()
+            ->addTableType(new DataClassType(...$this->process(Article::class)->getArguments()), Article::class);
+
+        $view = $builder->getTableViewFactory()->create(
+            $builder->getTableFactory()->create(Article::class),
+            [new Article('foo', new \DateTimeImmutable('2013-10-14'), true)],
+        );
+
+        $this->assertSame(['class' => 'articles'], $view->vars['attr']);
+        $this->assertSame(['title_upper', 'published', 'Title', 'created'], \array_map(static fn ($cell) => $cell->vars['value'], $view->vars['head'][0]));
+        $this->assertSame(['FOO', 'y', 'foo', '2013-10-14'], \array_map(static fn ($cell) => $cell->vars['value'], $view->vars['body'][0]));
+    }
+
+    public function testUntaggedServicesAreIgnored(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setDefinition(Page::class, new Definition(Page::class));
+
+        new AsTableTypePass()->process($container);
+
+        $this->assertFalse($container->hasDefinition(Page::class.'.table_type'));
+    }
+
+    public function testMissingAttribute(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(\sprintf('The class "%s" is tagged "table.as_table_type" but has no #[AsTableType] attribute.', Person::class));
+
+        $this->process(Person::class);
+    }
+
+    public function testAttributeColumnWithoutName(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Columns defined in "MichaelKaefer\Table\Attribute\TableColumn" must set a "name".');
+
+        $this->process(ColumnWithoutName::class);
+    }
+
+    public function testPropertyPathIsNotAllowedOnProperties(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Option "property_path" is not allowed in "MichaelKaefer\Table\Attribute\TableColumn".');
+
+        $this->process(PropertyWithPropertyPath::class);
+    }
+
+    private function process(string $class): Definition
+    {
+        $container = new ContainerBuilder();
+        $container->setDefinition($class, new Definition($class))->addResourceTag('table.as_table_type');
+
+        new AsTableTypePass()->process($container);
+
+        return $container->getDefinition($class.'.table_type');
+    }
+}

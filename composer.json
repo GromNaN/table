@@ -18,7 +18,8 @@
         "psr/container": "^2.0"
     },
     "suggest": {
-        "twig/twig": "^3.30"
+        "twig/twig": "^3.30",
+        "symfony/dependency-injection": "^8.1"
     },
     "autoload": {
         "psr-4": {
@@ -32,7 +33,8 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^13.0",
-        "twig/twig": "^3.30"
+        "twig/twig": "^3.30",
+        "symfony/dependency-injection": "^8.1"
     },
     "extra": {
         "branch-alias": {
