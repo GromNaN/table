@@ -58,7 +58,7 @@ final readonly class CellViewFactory
         $cellView->vars['head'] = $options['head'];
         $cellView->vars['attr'] = $options['attr'];
         $cellView->vars['priority'] = $options['priority'];
-        $cellView->vars['block_prefixes'] = $this->blockPrefixes($columnType);
+        $cellView->vars['block_prefixes'] = $columnType->getBlockPrefixes();
 
         return $cellView;
     }
@@ -91,20 +91,6 @@ final readonly class CellViewFactory
 
         // Entries of CollectionType are named by their (integer) index
         return new PropertyPath((string) $name);
-    }
-
-    private function blockPrefixes(ResolvedColumnType $type): array
-    {
-        $blockPrefixes = [];
-
-        foreach ([$type, ...$type->getParents()] as $type) {
-            $blockPrefix = $type->getInnerType()->getBlockPrefix();
-            if ($blockPrefix) {
-                $blockPrefixes[] = $blockPrefix;
-            }
-        }
-
-        return $blockPrefixes;
     }
 
     private function resolve(ResolvedColumnType $type, array $options): array

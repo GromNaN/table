@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\AbstractTableType;
+use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
@@ -128,6 +129,35 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
 
         $this->assertSame([['a'], ['b'], ['c']], self::rowValues($view->vars['body']));
         $this->assertSame(1, $columnType->resolved);
+    }
+
+    public function testBlockPrefixIsComputedOncePerColumnType(): void
+    {
+        $columnType = new class extends AbstractColumnType {
+            public int $calls = 0;
+
+            public function getBlockPrefix(): string
+            {
+                ++$this->calls;
+
+                return 'counted';
+            }
+        };
+
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[name]', $columnType::class)
+            ->add('[tags]', CollectionType::class, ['entry_type' => $columnType::class])
+            ->getTable();
+
+        $view = $this->createTableViewFactory($columnType)->create($table, [
+            ['name' => 'a', 'tags' => ['x', 'y']],
+            ['name' => 'b', 'tags' => ['z']],
+        ]);
+
+        $rows = $view->vars['body'];
+        $this->assertSame(['counted', 'column'], $rows[1][0]->vars['block_prefixes']);
+        $this->assertSame(['counted', 'column'], $rows[1][1]->vars['value'][0]->vars['block_prefixes']);
+        $this->assertSame(1, $columnType->calls);
     }
 
     public function testInvalidOptionsThrowWithoutRows(): void
