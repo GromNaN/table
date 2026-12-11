@@ -2,7 +2,6 @@
 
 namespace MichaelKaefer\Table\Tests\ColumnType;
 
-use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
@@ -40,7 +39,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
 
         $entries = $this->createCellView(self::TESTED_TYPE, [$foo, $bar])->vars['value'];
 
-        $this->assertSame([$foo, $bar], self::values($entries));
+        $this->assertSame([$foo, $bar], self::cellValues($entries));
         $this->assertSame(['text', 'column'], $entries[0]->vars['block_prefixes']);
     }
 
@@ -48,7 +47,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
     {
         $entries = $this->createCellView(self::TESTED_TYPE, new \ArrayIterator(['foo', 'bar']))->vars['value'];
 
-        $this->assertSame(['foo', 'bar'], self::values($entries));
+        $this->assertSame(['foo', 'bar'], self::cellValues($entries));
     }
 
     public function testEntryOptions(): void
@@ -61,7 +60,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
             ],
         ])->vars['value'];
 
-        $this->assertSame([1, 2], self::values($entries));
+        $this->assertSame([1, 2], self::cellValues($entries));
         $this->assertSame(['class' => 'foo'], $entries[0]->vars['attr']);
     }
 
@@ -73,7 +72,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
             ],
         ])->vars['value'];
 
-        $this->assertSame([1, 2], self::values($entries));
+        $this->assertSame([1, 2], self::cellValues($entries));
     }
 
     public function testEntryType(): void
@@ -85,7 +84,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
         $this->assertSame([
             ['target' => 'book/3', 'label' => 'screen3'],
             ['target' => 'book/4', 'label' => 'screen4'],
-        ], self::values($entries));
+        ], self::cellValues($entries));
         $this->assertSame(['link', 'column'], $entries[0]->vars['block_prefixes']);
     }
 
@@ -105,7 +104,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
             ],
         ])->vars['value'];
 
-        $this->assertSame([['screen1', 'screen2'], ['screen3']], \array_map(self::values(...), self::values($entries)));
+        $this->assertSame([['screen1', 'screen2'], ['screen3']], \array_map(self::cellValues(...), self::cellValues($entries)));
     }
 
     public function testNotIterable(): void
@@ -114,13 +113,5 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
         $this->expectExceptionMessageIs('The given value is not iterable. Value is of type string.');
 
         $this->createCellView(self::TESTED_TYPE, 'foo');
-    }
-
-    /**
-     * @param CellView[] $cellViews
-     */
-    private static function values(array $cellViews): array
-    {
-        return \array_map(static fn (CellView $cellView): mixed => $cellView->vars['value'], $cellViews);
     }
 }

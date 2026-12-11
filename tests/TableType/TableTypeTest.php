@@ -2,7 +2,6 @@
 
 namespace MichaelKaefer\Table\Tests\TableType;
 
-use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\TableView;
@@ -21,8 +20,8 @@ final class TableTypeTest extends TableIntegrationTestCase
         $this->assertSame([], $view->vars['head_attr']);
         $this->assertSame([], $view->vars['body_attr']);
         $this->assertSame([], $view->vars['foot_attr']);
-        $this->assertSame([['id', 'name']], self::values($view->vars['head']));
-        $this->assertSame([[1, 'Person 1']], self::values($view->vars['body']));
+        $this->assertSame([['id', 'name']], self::rowValues($view->vars['head']));
+        $this->assertSame([[1, 'Person 1']], self::rowValues($view->vars['body']));
         $this->assertSame([], $view->vars['foot']);
     }
 
@@ -38,7 +37,7 @@ final class TableTypeTest extends TableIntegrationTestCase
     {
         $view = $this->createView(new \ArrayIterator([new Person(1), new Person(2), new Person(3)]));
 
-        $this->assertSame([[1, null], [2, null], [3, null]], self::values($view->vars['body']));
+        $this->assertSame([[1, null], [2, null], [3, null]], self::rowValues($view->vars['body']));
     }
 
     public function testEmptyIterable(): void
@@ -53,7 +52,7 @@ final class TableTypeTest extends TableIntegrationTestCase
 
     public function testFoot(): void
     {
-        $this->assertSame([['id', 'name']], self::values($this->createView([], ['foot' => true])->vars['foot']));
+        $this->assertSame([['id', 'name']], self::rowValues($this->createView([], ['foot' => true])->vars['foot']));
     }
 
     public function testAttr(): void
@@ -83,9 +82,9 @@ final class TableTypeTest extends TableIntegrationTestCase
 
         $view = $this->tableViewFactory->create($table, [new Person()]);
 
-        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::values($view->vars['head']));
-        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::values($view->vars['body']));
-        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::values($view->vars['foot']));
+        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['head']));
+        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['body']));
+        $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['foot']));
     }
 
     public function testUndefinedOption(): void
@@ -110,16 +109,5 @@ final class TableTypeTest extends TableIntegrationTestCase
             ->getTable();
 
         return $this->tableViewFactory->create($table, $iterable);
-    }
-
-    /**
-     * @param array<int, array<int, CellView>> $rows
-     */
-    private static function values(array $rows): array
-    {
-        return \array_map(
-            static fn (array $row): array => \array_map(static fn (CellView $cellView): mixed => $cellView->vars['value'], $row),
-            $rows,
-        );
     }
 }

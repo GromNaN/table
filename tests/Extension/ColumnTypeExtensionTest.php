@@ -6,6 +6,7 @@ use MichaelKaefer\Table\AbstractColumnTypeExtension;
 use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnType\BooleanType;
+use MichaelKaefer\Table\ColumnType\ColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\BooleanTypeExtension;
@@ -71,6 +72,6 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
 
     public function testExtensionDoesNotApplyToOtherTypes(): void
     {
-        $this->assertSame('foo', $this->createCellView(\MichaelKaefer\Table\ColumnType\ColumnType::class, 'foo')->vars['value']);
+        $this->assertSame('foo', $this->createCellView(ColumnType::class, 'foo')->vars['value']);
     }
 }

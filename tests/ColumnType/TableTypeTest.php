@@ -2,7 +2,6 @@
 
 namespace MichaelKaefer\Table\Tests\ColumnType;
 
-use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnType\TableType;
 use MichaelKaefer\Table\TableView;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
@@ -39,8 +38,8 @@ final class TableTypeTest extends BaseColumnTypeTestCase
         ], $this->getTestOptions())->vars['value'];
 
         $this->assertInstanceOf(TableView::class, $table);
-        $this->assertSame([['id', 'name']], self::values($table->vars['head']));
-        $this->assertSame([[1, 'registration1'], [2, 'registration2']], self::values($table->vars['body']));
+        $this->assertSame([['id', 'name']], self::rowValues($table->vars['head']));
+        $this->assertSame([[1, 'registration1'], [2, 'registration2']], self::rowValues($table->vars['body']));
     }
 
     public function testTableOptions(): void
@@ -58,16 +57,5 @@ final class TableTypeTest extends BaseColumnTypeTestCase
         $this->expectException(MissingOptionsException::class);
 
         $this->createCellView(self::TESTED_TYPE, []);
-    }
-
-    /**
-     * @param array<int, array<int, CellView>> $rows
-     */
-    private static function values(array $rows): array
-    {
-        return \array_map(
-            static fn (array $row): array => \array_map(static fn (CellView $cellView): mixed => $cellView->vars['value'], $row),
-            $rows,
-        );
     }
 }

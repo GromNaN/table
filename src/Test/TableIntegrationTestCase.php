@@ -2,6 +2,7 @@
 
 namespace MichaelKaefer\Table\Test;
 
+use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnTypeExtensionInterface;
 use MichaelKaefer\Table\ColumnTypeInterface;
 use MichaelKaefer\Table\TableFactory;
@@ -65,5 +66,29 @@ abstract class TableIntegrationTestCase extends TestCase
     protected function createTableView(string $tableType, iterable $iterable, array $options = []): TableView
     {
         return $this->tableViewFactory->create($this->tableFactory->create($tableType, $options), $iterable);
+    }
+
+    /**
+     * Maps cell views to their values.
+     *
+     * @param array<int, CellView> $cells
+     *
+     * @return array<int, mixed>
+     */
+    protected static function cellValues(array $cells): array
+    {
+        return \array_map(static fn (CellView $cell): mixed => $cell->vars['value'], $cells);
+    }
+
+    /**
+     * Maps rows of cell views (e.g. TableView::$vars['body']) to their values.
+     *
+     * @param array<int, array<int, CellView>> $rows
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    protected static function rowValues(array $rows): array
+    {
+        return \array_map(self::cellValues(...), $rows);
     }
 }

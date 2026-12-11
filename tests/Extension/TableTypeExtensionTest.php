@@ -3,7 +3,6 @@
 namespace MichaelKaefer\Table\Tests\Extension;
 
 use MichaelKaefer\Table\AbstractTableTypeExtension;
-use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\TableType\TableType;
@@ -56,15 +55,15 @@ final class TableTypeExtensionTest extends TableIntegrationTestCase
             new Person(2, 'Person 2', $france),
         ]);
 
-        $this->assertSame([['from_parent_extension', 'id', 'name', 'country']], self::values($view->vars['head']));
-        $this->assertSame([['x', 1, 'Person 1', $france], ['x', 2, 'Person 2', $france]], self::values($view->vars['body']));
+        $this->assertSame([['from_parent_extension', 'id', 'name', 'country']], self::rowValues($view->vars['head']));
+        $this->assertSame([['x', 1, 'Person 1', $france], ['x', 2, 'Person 2', $france]], self::rowValues($view->vars['body']));
     }
 
     public function testExtensionDoesNotApplyToOtherTypes(): void
     {
         $view = $this->createTableView(EventRegistrationsTableType::class, []);
 
-        $this->assertSame([['from_parent_extension', 'id', 'name']], self::values($view->vars['head']));
+        $this->assertSame([['from_parent_extension', 'id', 'name']], self::rowValues($view->vars['head']));
     }
 
     public function testConfigureOptionsOfParentTypeExtension(): void
@@ -77,13 +76,5 @@ final class TableTypeExtensionTest extends TableIntegrationTestCase
         $view = $this->createTableView(PersonTableType::class, [], ['attr' => ['class' => 'custom']]);
 
         $this->assertSame(['class' => 'custom'], $view->vars['attr']);
-    }
-
-    private static function values(array $rows): array
-    {
-        return \array_map(
-            static fn (array $row): array => \array_map(static fn (CellView $cellView): mixed => $cellView->vars['value'], $row),
-            $rows,
-        );
     }
 }
