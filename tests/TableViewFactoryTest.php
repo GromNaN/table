@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\AbstractTableType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
@@ -129,6 +130,63 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
 
         $this->assertSame([['a'], ['b'], ['c']], self::rowValues($view->vars['body']));
         $this->assertSame(1, $columnType->resolved);
+    }
+
+    public function testOptionsResolverIsBuiltOncePerColumnType(): void
+    {
+        $parentType = new class extends AbstractColumnType {
+            public int $configured = 0;
+
+            public function configureOptions(OptionsResolver $resolver): void
+            {
+                ++$this->configured;
+                $resolver->setDefault('suffix', '!');
+            }
+        };
+
+        $childType = new class extends AbstractColumnType {
+            public string $parent = '';
+
+            public int $configured = 0;
+
+            public function configureOptions(OptionsResolver $resolver): void
+            {
+                ++$this->configured;
+            }
+
+            public function getParent(): string
+            {
+                return $this->parent;
+            }
+
+            public function transformData(mixed $data, array $options, CellContext $context): string
+            {
+                return $data.$options['suffix'];
+            }
+        };
+        $childType->parent = $parentType::class;
+
+        $tableViewFactory = Tables::createTableFactoryBuilder()
+            ->addColumnTypes([$parentType, $childType])
+            ->getTableViewFactory();
+
+        $table = $this->tableFactory->createBuilder(TableType::class, ['foot' => true])
+            ->add('[name]', $childType::class)
+            ->add('[tags]', CollectionType::class, ['entry_type' => $childType::class])
+            ->getTable();
+
+        $rows = [['name' => 'a', 'tags' => ['x', 'y']], ['name' => 'b', 'tags' => ['z']]];
+
+        // Two tables share the registry and thereby the resolver
+        $tableViewFactory->create($table, $rows);
+        $view = $tableViewFactory->create($table, $rows);
+
+        $this->assertSame([['a!', ['x!', 'y!']], ['b!', ['z!']]], \array_map(
+            static fn (array $row): array => [$row[0]->vars['value'], self::cellValues($row[1]->vars['value'])],
+            $view->vars['body'],
+        ));
+        $this->assertSame(1, $parentType->configured);
+        $this->assertSame(1, $childType->configured);
     }
 
     public function testBlockPrefixIsComputedOncePerColumnType(): void

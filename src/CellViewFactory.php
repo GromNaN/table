@@ -2,7 +2,6 @@
 
 namespace MichaelKaefer\Table;
 
-use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\PropertyAccess\PropertyPath;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
 
@@ -29,7 +28,7 @@ final readonly class CellViewFactory
     {
         $resolvedType = $this->tableRegistry->getColumnType($columnType);
 
-        $options = $this->resolve($resolvedType, $options);
+        $options = $resolvedType->getOptionsResolver()->resolve($options);
 
         return new ResolvedColumn($name, $columnType, $resolvedType, $options, $this->propertyPath($name, $options));
     }
@@ -94,20 +93,6 @@ final readonly class CellViewFactory
         }
 
         return new PropertyPath((string) $name);
-    }
-
-    private function resolve(ResolvedColumnType $type, array $options): array
-    {
-        $resolver = new OptionsResolver();
-
-        foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {
-            $type->getInnerType()->configureOptions($resolver);
-            foreach ($type->getExtensions() as $columnTypeExtension) {
-                $columnTypeExtension->configureOptions($resolver);
-            }
-        }
-
-        return $resolver->resolve($options);
     }
 
     private function transformData(ResolvedColumnType $type, mixed $value, array $options, CellContext $context): mixed
