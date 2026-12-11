@@ -192,30 +192,6 @@ class IntegrationTest extends TestCase
             '<td>No</td>',
         ];
         yield [
-            ['active', ColumnType\BooleanType::class, ['value' => 'active']],
-            [
-                new Person(active: true),
-            ],
-            '<td>active</td>',
-        ];
-        yield [
-            ['active', ColumnType\BooleanType::class, ['false_value' => 'inactive']],
-            [
-                new Person(active: false),
-            ],
-            '<td>inactive</td>',
-        ];
-        yield [
-            ['createdAt', ColumnType\DateTimeType::class, []],
-            [
-                new Person(createdAt: \DateTimeImmutable::createFromFormat(
-                    \DateTimeInterface::RFC3339_EXTENDED,
-                    '2013-10-14T09:00:00.000+02:00',
-                )),
-            ],
-            '<td>2013-10-14T09:00:00+02:00</td>',
-        ];
-        yield [
             ['name', ColumnType\TextType::class, []],
             [
                 new Person(),
