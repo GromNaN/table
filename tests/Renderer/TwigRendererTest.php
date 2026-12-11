@@ -1,14 +1,13 @@
 <?php
 
-namespace MichaelKaefer\Table\Tests;
+namespace MichaelKaefer\Table\Tests\Renderer;
 
 use MichaelKaefer\Table\ColumnType;
 use MichaelKaefer\Table\Renderer\TwigRenderer;
 use MichaelKaefer\Table\TableConfig;
-use MichaelKaefer\Table\TableFactory;
-use MichaelKaefer\Table\TableType;
-use MichaelKaefer\Table\TableViewFactory;
-use MichaelKaefer\Table\Tables;
+use MichaelKaefer\Table\TableType\DataClassType;
+use MichaelKaefer\Table\TableType\TableType;
+use MichaelKaefer\Table\Test\TableIntegrationTestCase;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\LinkType;
 use MichaelKaefer\Table\Tests\Fixture\Event;
 use MichaelKaefer\Table\Tests\Fixture\EventRegistration;
@@ -19,58 +18,59 @@ use MichaelKaefer\Table\Tests\Fixture\PersonCountryTag;
 use MichaelKaefer\Table\Tests\Fixture\Room;
 use MichaelKaefer\Table\Tests\Fixture\RoomDesk;
 use MichaelKaefer\Table\Tests\Fixture\RoomDeskScreen;
-use MichaelKaefer\Table\Tests\Fixture\TableType\EmptyTableType;
 use MichaelKaefer\Table\Tests\Fixture\TableType\EventRegistrationsTableType;
+use MichaelKaefer\Table\Tests\Fixture\TableType\LinkTableTypeExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyPath;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
-class IntegrationTest extends TestCase
+final class TwigRendererTest extends TableIntegrationTestCase
 {
-    private TableFactory $tableFactory;
-    private TableViewFactory $tableViewFactory;
-    private TwigRenderer $twigRenderer;
+    private const array THEMES = [
+        'custom_theme_with_link_block.html.twig',
+        'table.html.twig',
+    ];
+
+    private Environment $twig;
 
     protected function setUp(): void
     {
-        $builder = Tables::createTableFactoryBuilder()
-            ->addTableTypes([
-                Page::class => new TableType\DataClassType(Page::class, [
-                    'id' => [ColumnType\TextType::class, []],
-                    'name' => [ColumnType\TextType::class, []],
-                    'pageCategories' => [ColumnType\CollectionType::class, []],
-                ], []),
-            ])
-            ->addTableTypeExtension(new Fixture\TableType\LinkTableTypeExtension());
+        parent::setUp();
 
-        $this->tableFactory = $builder->getTableFactory();
-        $this->tableViewFactory = $builder->getTableViewFactory();
+        $loader = new FilesystemLoader([
+            __DIR__.'/../Fixture',
+            __DIR__.'/../../templates/',
+        ]);
+        $loader->addPath(__DIR__.'/../../templates/', 'MichaelKaeferTable');
 
-        $this->twigRenderer = new TwigRenderer(
-            new Environment(
-                new FilesystemLoader([
-                    __DIR__.'/Fixture',
-                    __DIR__.'/../templates/',
-                ]),
-                [
-                    'strict_variables' => true,
-                    'debug' => true,
-                    'cache' => false,
-                ],
-            ),
-            [
-                'custom_theme_with_link_block.html.twig',
-                'table.html.twig',
-            ],
-        );
+        $this->twig = new Environment($loader, [
+            'strict_variables' => true,
+            'debug' => true,
+            'cache' => false,
+        ]);
+    }
+
+    protected function getTableTypes(): array
+    {
+        return [
+            Page::class => new DataClassType(Page::class, [
+                'id' => [ColumnType\TextType::class, []],
+                'name' => [ColumnType\TextType::class, []],
+                'pageCategories' => [ColumnType\CollectionType::class, []],
+            ], []),
+        ];
+    }
+
+    protected function getTableTypeExtensions(): array
+    {
+        return [new LinkTableTypeExtension()];
     }
 
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
-        $table = $this->tableFactory->create(EmptyTableType::class, ['head' => false])
+        $table = $this->tableFactory->create(TableType::class, ['head' => false])
             ->add(...$column);
 
         $expected = <<<HTML
@@ -88,14 +88,49 @@ class IntegrationTest extends TestCase
 
     public static function column(): \Generator
     {
-        yield [
+        yield 'text' => [
+            ['name', ColumnType\TextType::class, []],
+            [new Person(name: 'foo')],
+            '<td>foo</td>',
+        ];
+        yield 'text is escaped' => [
+            ['name', ColumnType\TextType::class, []],
+            [new Person(name: '<b>foo</b>')],
+            '<td>&lt;b&gt;foo&lt;/b&gt;</td>',
+        ];
+        yield 'object with __toString' => [
+            ['country', ColumnType\TextType::class, []],
+            [new Person(country: new PersonCountry(name: 'foo'))],
+            '<td>foo</td>',
+        ];
+        yield 'boolean falls back to text block' => [
+            ['active', ColumnType\BooleanType::class, []],
+            [new Person(active: true)],
+            '<td>y</td>',
+        ];
+        yield 'cell attr' => [
+            ['name', ColumnType\TextType::class, ['attr' => ['class' => 'foo', 'hidden' => true, 'disabled' => false]]],
+            [new Person(name: 'foo')],
+            '<td class="foo" hidden="hidden">foo</td>',
+        ];
+        yield 'cell attr is escaped' => [
+            ['name', ColumnType\TextType::class, ['attr' => ['title' => '"foo"']]],
+            [new Person(name: 'foo')],
+            '<td title="&quot;foo&quot;">foo</td>',
+        ];
+        yield 'head cell in body' => [
+            ['name', ColumnType\TextType::class, ['head' => true]],
+            [new Person(name: 'foo')],
+            '<th>foo</th>',
+        ];
+        yield 'empty collection' => [
             ['country.tags', ColumnType\CollectionType::class, []],
             [
                 new Person(country: new PersonCountry(tags: [])),
             ],
             '<td></td>',
         ];
-        yield [
+        yield 'collection' => [
             ['country.tags', ColumnType\CollectionType::class, []],
             [
                 new Person(country: new PersonCountry(tags: [
@@ -105,7 +140,7 @@ class IntegrationTest extends TestCase
             ],
             '<td>foo,&nbsp;bar</td>',
         ];
-        yield [
+        yield 'collection with entry options' => [
             ['country.tags', ColumnType\CollectionType::class, [
                 'entry_type' => ColumnType\TextType::class,
                 'entry_options' => [
@@ -120,7 +155,7 @@ class IntegrationTest extends TestCase
             ],
             '<td>1,&nbsp;2</td>',
         ];
-        yield [
+        yield 'collection of arrays' => [
             ['[country][tags]', ColumnType\CollectionType::class, [
                 'entry_type' => ColumnType\TextType::class,
                 'entry_options' => [
@@ -132,14 +167,14 @@ class IntegrationTest extends TestCase
             ],
             '<td>1,&nbsp;2</td>',
         ];
-        yield [
+        yield 'collection of objects' => [
             ['desks', ColumnType\CollectionType::class, []],
             [
                 new Room(desks: [new RoomDesk(name: 'desk1'), new RoomDesk(name: 'desk2')]),
             ],
             '<td>desk1,&nbsp;desk2</td>',
         ];
-        yield [
+        yield 'collection with index in property path' => [
             ['desks[1].screens', ColumnType\CollectionType::class, []],
             [
                 new Room(desks: [
@@ -155,7 +190,7 @@ class IntegrationTest extends TestCase
             ],
             '<td>screen3,&nbsp;screen4</td>',
         ];
-        yield [
+        yield 'collection with custom entry type and theme block' => [
             ['desks[1].screens', ColumnType\CollectionType::class, ['entry_type' => LinkType::class]],
             [
                 new Room(desks: [
@@ -171,7 +206,7 @@ class IntegrationTest extends TestCase
             ],
             '<td><a href="book/3">screen3</a>,&nbsp;<a href="book/4">screen4</a></td>',
         ];
-        yield [
+        yield 'nested collection' => [
             ['desks', ColumnType\CollectionType::class, [
                 'entry_type' => ColumnType\CollectionType::class,
                 'entry_options' => [
@@ -193,7 +228,7 @@ class IntegrationTest extends TestCase
             ],
             '<td>screen1,&nbsp;screen2,&nbsp;screen3,&nbsp;screen4</td>',
         ];
-        yield [
+        yield 'nested table' => [
             ['registrations', ColumnType\TableType::class, ['table_type' => EventRegistrationsTableType::class]],
             [
                 new Event(registrations: [
@@ -226,11 +261,37 @@ class IntegrationTest extends TestCase
         ];
     }
 
-    public function testAsTableType(): void
+    public function testDataClassTypeWithExtension(): void
     {
         $table = $this->tableFactory->create(Page::class);
 
-        $iterable = [];
+        $expected = <<<HTML
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>name</th>
+                        <th>pageCategories</th>
+                        <th>link_from_extension</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Page 1</td>
+                        <td></td>
+                        <td><a href="book/1" target="_blank">Page 1</a></td>
+                    </tr>
+                </tbody>
+            </table>
+            HTML;
+
+        $this->assertTable($expected, $table, [new Page(1, 'Page 1')]);
+    }
+
+    public function testEmptyBody(): void
+    {
+        $table = $this->tableFactory->create(Page::class);
 
         $expected = <<<HTML
             <table>
@@ -247,7 +308,7 @@ class IntegrationTest extends TestCase
             </table>
             HTML;
 
-        $this->assertTable($expected, $table, $iterable);
+        $this->assertTable($expected, $table, []);
     }
 
     public function testAttr(): void
@@ -258,8 +319,6 @@ class IntegrationTest extends TestCase
             'body_attr' => ['class' => 'body_attr'],
             'foot_attr' => ['class' => 'foot_attr'],
         ]);
-
-        $iterable = [];
 
         $expected = <<<HTML
             <table class="attr">
@@ -276,14 +335,76 @@ class IntegrationTest extends TestCase
             </table>
             HTML;
 
-        $this->assertTable($expected, $table, $iterable);
+        $this->assertTable($expected, $table, []);
     }
 
-    private function assertTable(string $expectedHtml, TableConfig $table, iterable $iterable): void
+    public function testFoot(): void
     {
-        $tableView = $this->tableViewFactory->create($table, $iterable);
+        $table = $this->tableFactory->create(TableType::class, ['head' => false, 'foot' => true, 'foot_attr' => ['class' => 'foot_attr']])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
 
-        $html = $this->twigRenderer->render($tableView);
+        $expected = <<<HTML
+            <table>
+                <tbody>
+                    <tr>
+                        <td>foo</td>
+                    </tr>
+                </tbody>
+                <tfoot class="foot_attr">
+                    <tr>
+                        <th>Name</th>
+                    </tr>
+                </tfoot>
+            </table>
+            HTML;
+
+        $this->assertTable($expected, $table, [new Person(name: 'foo')]);
+    }
+
+    public function testFirstThemeDefiningABlockWins(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, []);
+
+        $this->assertTable('<table><tbody><tr><td><span>foo</span></td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['custom_theme.html.twig', 'table.html.twig']);
+        $this->assertTable('<table><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['table.html.twig', 'custom_theme.html.twig']);
+    }
+
+    public function testThemeBlockOfParentBlockPrefix(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['head' => false])
+            ->add('active', ColumnType\BooleanType::class, []);
+
+        $this->assertTable('<table><tbody><tr><td><span>y</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
+    }
+
+    #[DataProvider('bootstrapThemes')]
+    public function testBootstrapTheme(string $theme): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, []);
+
+        $this->assertTable('<table class="table"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
+    }
+
+    #[DataProvider('bootstrapThemes')]
+    public function testBootstrapThemeKeepsClass(string $theme): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['head' => false, 'attr' => ['class' => 'foo', 'id' => 'bar']])
+            ->add('name', ColumnType\TextType::class, []);
+
+        $this->assertTable('<table class="foo table" id="bar"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
+    }
+
+    public static function bootstrapThemes(): \Generator
+    {
+        yield ['bootstrap_5.html.twig'];
+        yield ['bootstrap_6.html.twig'];
+    }
+
+    private function assertTable(string $expectedHtml, TableConfig $table, iterable $iterable, array $themes = self::THEMES): void
+    {
+        $html = new TwigRenderer($this->twig, $themes)->render($this->tableViewFactory->create($table, $iterable));
 
         $this->assertSame(self::minifyHtml($expectedHtml), $html);
     }

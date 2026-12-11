@@ -89,11 +89,10 @@
 
 {% block attributes -%}
     {%- for attrname, attrvalue in attr -%}
-        {{- ' ' -}}
         {%- if attrvalue is same as(true) -%}
-            {{- attrname }}="{{ attrname }}"
+            {{- ' ' ~ attrname }}="{{ attrname }}"
         {%- elseif attrvalue is not same as(false) -%}
-            {{- attrname }}="{{ attrvalue }}"
+            {{- ' ' ~ attrname }}="{{ attrvalue }}"
         {%- endif -%}
     {%- endfor -%}
 {%- endblock attributes -%}
