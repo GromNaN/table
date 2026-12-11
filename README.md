@@ -174,10 +174,20 @@ $this->tableViewFactory->create($tableConfig, $iterable);
 
 // An array of arrays
 $iterable = [
-    ['id' => 1, 'name' => 'Foo'),
-    ['id' => 2, 'name' => 'Bar'),
+    ['id' => 1, 'name' => 'Foo'],
+    ['id' => 2, 'name' => 'Bar'],
 ];
 $this->tableViewFactory->create($tableConfig, $iterable);
+```
+
+Values are read with the [PropertyAccess component](https://symfony.com/doc/current/components/property_access.html),
+which uses a different syntax for array keys: `[name]` instead of `name`. For arrays the columns therefore need
+an explicit `property_path`:
+
+```php
+$builder
+    ->add('id', TextType::class, ['property_path' => '[id]'])
+    ->add('name', TextType::class, ['property_path' => '[name]']);
 ```
 
 ## Creating a custom theme
