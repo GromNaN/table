@@ -24,10 +24,10 @@ final class LinkType extends AbstractColumnType
         return 'link';
     }
 
-    public function transformData(mixed $data, array $options, CellContext $context): mixed
+    public function transformData(mixed $data, array $options, CellContext $context): array
     {
         if (!$data instanceof LinkableInterface) {
-            throw new \InvalidArgumentException(\sprintf('LinkType only supports type "%s" but got "%s".', LinkableInterface::class, \get_debug_type($value)));
+            throw new \InvalidArgumentException(\sprintf('LinkType only supports type "%s" but got "%s".', LinkableInterface::class, \get_debug_type($data)));
         }
 
         return ['target' => 'book/'.$data->getId(), 'label' => $data->getName()];
