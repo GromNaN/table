@@ -2,6 +2,8 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\CellException;
+
 final readonly class TableViewFactory
 {
     public function __construct(private CellViewFactory $cellViewFactory, private TableFactory $tableFactory)
@@ -30,7 +32,12 @@ final readonly class TableViewFactory
         $row = [];
 
         foreach ($columns as $column) {
-            $cell = $this->cellViewFactory->createHeadOrFoot($column->name, $column->type, $column->options);
+            try {
+                $cell = $this->cellViewFactory->createHeadOrFoot($column->name, $column->type, $column->options);
+            } catch (\Throwable $e) {
+                throw new CellException($column->name, $column->type, null, $e);
+            }
+
             $row[$cell->vars['priority']][] = $cell;
         }
 
@@ -41,11 +48,16 @@ final readonly class TableViewFactory
     {
         $rows = [];
 
-        foreach ($iterable as $item) {
+        foreach ($iterable as $rowKey => $item) {
             $row = [];
 
             foreach ($columns as $column) {
-                $cell = $this->cellViewFactory->create($column->name, $column->type, $item, $column->options, $context);
+                try {
+                    $cell = $this->cellViewFactory->create($column->name, $column->type, $item, $column->options, $context);
+                } catch (\Throwable $e) {
+                    throw new CellException($column->name, $column->type, $rowKey, $e);
+                }
+
                 $row[$cell->vars['priority']][] = $cell;
             }
 

@@ -1,0 +1,114 @@
+<?php
+
+namespace MichaelKaefer\Table\Tests;
+
+use MichaelKaefer\Table\AbstractTableType;
+use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
+use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\CellException;
+use MichaelKaefer\Table\TableBuilder;
+use MichaelKaefer\Table\TableType\TableType;
+use MichaelKaefer\Table\Test\TableIntegrationTestCase;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+
+final class TableViewFactoryTest extends TableIntegrationTestCase
+{
+    public function testBodyCellErrorNamesColumnAndRow(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[date]', DateTimeType::class)
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, [['date' => null], ['date' => 'foo']]);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('[date]', $e->column);
+            $this->assertSame(DateTimeType::class, $e->columnType);
+            $this->assertSame(1, $e->row);
+            $this->assertInstanceOf(\InvalidArgumentException::class, $e->getPrevious());
+            $this->assertSame(\sprintf('Could not build the cell of column "[date]" (%s) in row "1": Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".', DateTimeType::class), $e->getMessage());
+        }
+    }
+
+    public function testRowIsTheKeyOfTheIterable(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[date]', DateTimeType::class)
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, ['first' => ['date' => 'foo']]);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('first', $e->row);
+        }
+    }
+
+    public function testHeadCellError(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('name', TextType::class, ['foo' => 'bar'])
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, []);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('name', $e->column);
+            $this->assertNull($e->row);
+            $this->assertInstanceOf(UndefinedOptionsException::class, $e->getPrevious());
+            $this->assertStringStartsWith(\sprintf('Could not build the cell of column "name" (%s) in the head or foot: ', TextType::class), $e->getMessage());
+        }
+    }
+
+    public function testNestedTableErrorShowsWholePath(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[children]', TableColumnType::class, ['table_type' => TableType::class])
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, [['children' => null]]);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertInstanceOf(\TypeError::class, $e->getPrevious());
+            $this->assertStringStartsWith(\sprintf('Could not build the cell of column "[children]" (%s) in row "0": ', TableColumnType::class), $e->getMessage());
+        }
+    }
+
+    public function testNestedTableCellErrorIsWrappedTwice(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[children]', TableColumnType::class, ['table_type' => 'dates'])
+            ->getTable();
+
+        try {
+            $this->tableViewFactory->create($table, [['children' => [['date' => 'foo']]]]);
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('[children]', $e->column);
+            $this->assertSame(0, $e->row);
+
+            $inner = $e->getPrevious();
+            $this->assertInstanceOf(CellException::class, $inner);
+            $this->assertSame('[date]', $inner->column);
+            $this->assertInstanceOf(\InvalidArgumentException::class, $inner->getPrevious());
+
+            $this->assertSame(\sprintf('Could not build the cell of column "[children]" (%s) in row "0": Could not build the cell of column "[date]" (%s) in row "0": Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".', TableColumnType::class, DateTimeType::class), $e->getMessage());
+        }
+    }
+
+    protected function getTableTypes(): array
+    {
+        return [
+            'dates' => new class extends AbstractTableType {
+                public function buildTable(TableBuilder $builder, array $options): void
+                {
+                    $builder->add('[date]', DateTimeType::class);
+                }
+            },
+        ];
+    }
+}
