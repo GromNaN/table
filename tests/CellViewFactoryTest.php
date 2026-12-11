@@ -58,13 +58,13 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
         $this->assertSame('FOO', $view->vars['value']);
     }
 
-    public function testPropertyPathTakesPrecedenceOverGetter(): void
+    public function testGetterTakesPrecedenceOverPropertyPath(): void
     {
         $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'name', [
             'getter' => static fn (Person $person): string => \strtoupper($person->name),
         ]);
 
-        $this->assertSame('foo', $view->vars['value']);
+        $this->assertSame('FOO', $view->vars['value']);
     }
 
     public function testDataTakesPrecedenceOverRow(): void

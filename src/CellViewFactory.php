@@ -55,6 +55,11 @@ final readonly class CellViewFactory
 
     private function propertyPath(string $name, array $options): ?PropertyPathInterface
     {
+        // An explicit getter takes precedence over the property path
+        if (null !== $options['getter']) {
+            return null;
+        }
+
         if ($options['property_path']) {
             return $options['property_path'];
         }
