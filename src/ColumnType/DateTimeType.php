@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class DateTimeType extends AbstractColumnType
@@ -20,7 +21,7 @@ final class DateTimeType extends AbstractColumnType
         return TextType::class;
     }
 
-    public function transformData(mixed $data, array $options): ?string
+    public function transformData(mixed $data, array $options, CellContext $context): ?string
     {
         if (null === $data) {
             return null;

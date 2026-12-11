@@ -13,7 +13,7 @@ interface ColumnTypeExtensionInterface
 
     public function configureOptions(OptionsResolver $resolver): void;
 
-    public function transformData(mixed $data, array $options): mixed;
+    public function transformData(mixed $data, array $options, CellContext $context): mixed;
 
     public function buildView(CellView $view, array $options): void;
 }

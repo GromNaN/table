@@ -206,6 +206,7 @@ Imagine you want a column containing an HTML link to the author of a book. First
 namespace App\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\CellView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -229,7 +230,7 @@ final class LinkType extends AbstractColumnType
             ->setAllowedTypes('link_attr', 'array');
     }
 
-    public function transformData(mixed $data, array $options): array
+    public function transformData(mixed $data, array $options, CellContext $context): array
     {
         // Let's assume your app defines a LinkableInterface containing the
         // methods getLinkId() and getLinkLabel()
@@ -359,6 +360,7 @@ Imagine you only need to change the transformation and add an option to `TextTyp
 
 ```php
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\ColumnType\TextType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -376,7 +378,7 @@ final class MoneyType extends AbstractColumnType
         return TextType::class;
     }
 
-    public function transformData(mixed $data, array $options): string
+    public function transformData(mixed $data, array $options, CellContext $context): string
     {
         return number_format($data / 100, 2, ',', '.').' '.$options['currency'];
     }

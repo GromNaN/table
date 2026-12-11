@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class BooleanType extends AbstractColumnType
@@ -22,7 +23,7 @@ final class BooleanType extends AbstractColumnType
         return TextType::class;
     }
 
-    public function transformData(mixed $data, array $options): string
+    public function transformData(mixed $data, array $options, CellContext $context): string
     {
         return $data ? $options['value'] : $options['false_value'];
     }

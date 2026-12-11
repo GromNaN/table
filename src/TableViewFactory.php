@@ -4,14 +4,14 @@ namespace MichaelKaefer\Table;
 
 final readonly class TableViewFactory
 {
-    public function __construct(private CellViewFactory $cellViewFactory)
+    public function __construct(private CellViewFactory $cellViewFactory, private TableFactory $tableFactory)
     {
     }
 
     public function create(TableConfig $table, iterable $iterable): TableView
     {
         $head = $table->options['head'] ? $this->createHeadOrFootRows($table->columns) : [];
-        $body = $this->createBodyRows($table->columns, $iterable);
+        $body = $this->createBodyRows($table->columns, $iterable, new CellContext($this->cellViewFactory, $this->tableFactory, $this));
         $foot = $table->options['foot'] ? $this->createHeadOrFootRows($table->columns) : [];
 
         return new TableView([
@@ -37,7 +37,7 @@ final readonly class TableViewFactory
         return [$row];
     }
 
-    private function createBodyRows(array $columns, iterable $iterable): array
+    private function createBodyRows(array $columns, iterable $iterable, CellContext $context): array
     {
         $rows = [];
 
@@ -45,7 +45,7 @@ final readonly class TableViewFactory
             $row = [];
 
             foreach ($columns as $column) {
-                $cell = $this->cellViewFactory->create($column->name, $column->type, $item, $column->options);
+                $cell = $this->cellViewFactory->create($column->name, $column->type, $item, $column->options, $context);
                 $row[$cell->vars['priority']][] = $cell;
             }
 

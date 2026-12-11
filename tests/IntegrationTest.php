@@ -46,10 +46,6 @@ class IntegrationTest extends TestCase
 
     protected function setUp(): void
     {
-        $cellViewFactory = $this->lazy($cellViewFactory, CellViewFactory::class);
-        $tableFactory = $this->lazy($tableFactory, TableFactory::class);
-        $tableViewFactory = $this->lazy($tableViewFactory, TableViewFactory::class);
-
         $tableRegistry = new TableRegistry(
             new class implements ContainerInterface {
                 private array $services;
@@ -93,18 +89,18 @@ class IntegrationTest extends TestCase
                     }
                 },
             ],
-            new class($cellViewFactory, $tableFactory, $tableViewFactory) implements ContainerInterface {
+            new class implements ContainerInterface {
                 private array $services;
 
-                public function __construct($cellViewFactory, $tableFactory, $tableViewFactory)
+                public function __construct()
                 {
                     $this->services = [
                         ColumnType\ColumnType::class => new ColumnType\ColumnType(),
                         ColumnType\TextType::class => new ColumnType\TextType(),
                         ColumnType\BooleanType::class => new ColumnType\BooleanType(),
                         ColumnType\DateTimeType::class => new ColumnType\DateTimeType(),
-                        ColumnType\CollectionType::class => new ColumnType\CollectionType($cellViewFactory),
-                        ColumnType\TableType::class => new ColumnType\TableType($tableFactory, $tableViewFactory),
+                        ColumnType\CollectionType::class => new ColumnType\CollectionType(),
+                        ColumnType\TableType::class => new ColumnType\TableType(),
                         LinkType::class => new LinkType(),
                     ];
                 }
@@ -132,9 +128,9 @@ class IntegrationTest extends TestCase
             $tableRegistry,
         );
 
-        $this->tableFactory = $tableFactory = new TableFactory(new TableBuilderFactory($tableRegistry));
+        $this->tableFactory = new TableFactory(new TableBuilderFactory($tableRegistry));
 
-        $this->tableViewFactory = $tableViewFactory = new TableViewFactory($cellViewFactory);
+        $this->tableViewFactory = new TableViewFactory($cellViewFactory, $this->tableFactory);
 
         $this->twigRenderer = new TwigRenderer(
             new Environment(
@@ -565,19 +561,5 @@ class IntegrationTest extends TestCase
     private static function minifyHtml(string $html): string
     {
         return \preg_replace('/>\s+</', '><', $html);
-    }
-
-    private function lazy(null &$service, string $class): CellViewFactory|TableFactory|TableViewFactory
-    {
-        /**
-         * @var CellViewFactory|TableFactory|TableViewFactory $service
-         */
-        $service = new \ReflectionClass($class)->newLazyProxy(
-            static function () use (&$service): CellViewFactory|TableFactory|TableViewFactory {
-                return $service;
-            }
-        );
-
-        return $service;
     }
 }

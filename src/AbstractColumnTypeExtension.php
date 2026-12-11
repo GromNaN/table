@@ -10,7 +10,7 @@ abstract class AbstractColumnTypeExtension implements ColumnTypeExtensionInterfa
     {
     }
 
-    public function transformData(mixed $data, array $options): mixed
+    public function transformData(mixed $data, array $options, CellContext $context): mixed
     {
         return $data;
     }

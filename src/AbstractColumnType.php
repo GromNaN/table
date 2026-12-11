@@ -25,7 +25,7 @@ abstract class AbstractColumnType implements ColumnTypeInterface
         return ColumnType::class;
     }
 
-    public function transformData(mixed $data, array $options): mixed
+    public function transformData(mixed $data, array $options, CellContext $context): mixed
     {
         return $data;
     }

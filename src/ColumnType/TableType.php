@@ -3,17 +3,12 @@
 namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
-use MichaelKaefer\Table\TableFactory;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\TableView;
-use MichaelKaefer\Table\TableViewFactory;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class TableType extends AbstractColumnType
 {
-    public function __construct(private readonly TableFactory $tableFactory, private readonly TableViewFactory $tableViewFactory)
-    {
-    }
-
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
@@ -23,10 +18,10 @@ final class TableType extends AbstractColumnType
             ->setAllowedTypes('table_options', ['array']);
     }
 
-    public function transformData(mixed $data, array $options): TableView
+    public function transformData(mixed $data, array $options, CellContext $context): TableView
     {
-        $table = $this->tableFactory->create($options['table_type'], $options['table_options']);
+        $table = $context->tableFactory->create($options['table_type'], $options['table_options']);
 
-        return $this->tableViewFactory->create($table, $data);
+        return $context->tableViewFactory->create($table, $data);
     }
 }

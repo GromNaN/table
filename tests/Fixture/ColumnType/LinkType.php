@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests\Fixture\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
+use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\Tests\Fixture\LinkableInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -23,7 +24,7 @@ final class LinkType extends AbstractColumnType
         return 'link';
     }
 
-    public function transformData(mixed $data, array $options): mixed
+    public function transformData(mixed $data, array $options, CellContext $context): mixed
     {
         if (!$data instanceof LinkableInterface) {
             throw new \InvalidArgumentException(\sprintf('LinkType only supports type "%s" but got "%s".', LinkableInterface::class, \get_debug_type($value)));

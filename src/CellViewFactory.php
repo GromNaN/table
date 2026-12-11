@@ -12,7 +12,7 @@ final readonly class CellViewFactory
     {
     }
 
-    public function create(string|int $name, string $columnType, mixed $value, array $options): CellView
+    public function create(string|int $name, string $columnType, mixed $value, array $options, CellContext $context): CellView
     {
         $columnType = $this->tableRegistry->getColumnType($columnType);
 
@@ -30,7 +30,7 @@ final readonly class CellViewFactory
 
         $this->buildView($columnType, $cellView, $options);
 
-        $cellView->vars['value'] = $this->transformData($columnType, $value, $options);
+        $cellView->vars['value'] = $this->transformData($columnType, $value, $options, $context);
         $cellView->vars['head'] = $options['head'];
         $cellView->vars['attr'] = $options['attr'];
         $cellView->vars['priority'] = $options['priority'];
@@ -94,7 +94,7 @@ final readonly class CellViewFactory
         return $resolver->resolve($options);
     }
 
-    private function transformData(ResolvedColumnType $type, mixed $value, array $options): mixed
+    private function transformData(ResolvedColumnType $type, mixed $value, array $options, CellContext $context): mixed
     {
         if (null !== $options['data']) {
             $value = $options['data'];
@@ -105,10 +105,10 @@ final readonly class CellViewFactory
         }
 
         foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {
-            $value = $type->getInnerType()->transformData($value, $options);
+            $value = $type->getInnerType()->transformData($value, $options, $context);
 
             foreach ($type->getExtensions() as $columnTypeExtension) {
-                $value = $columnTypeExtension->transformData($value, $options);
+                $value = $columnTypeExtension->transformData($value, $options, $context);
             }
         }
 
