@@ -4,7 +4,10 @@ namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\PropertyAccess\PropertyPath;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Tests the options inherited from ColumnType, which every column type must support.
@@ -34,6 +37,27 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['label' => 'Label'] + $this->getTestOptions());
 
         $this->assertSame('Label', $view->vars['value']);
+    }
+
+    public function testTranslatableLabel(): void
+    {
+        $label = new class implements TranslatableInterface {
+            public function trans(TranslatorInterface $translator, ?string $locale = null): string
+            {
+                return 'Label';
+            }
+        };
+
+        $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['label' => $label] + $this->getTestOptions());
+
+        $this->assertSame($label, $view->vars['value']);
+    }
+
+    public function testUndefinedOption(): void
+    {
+        $this->expectException(UndefinedOptionsException::class);
+
+        $this->createCellView(static::TESTED_TYPE, $this->getValidData(), ['foo' => 'bar'] + $this->getTestOptions());
     }
 
     public function testDefaultVars(): void
@@ -117,6 +141,18 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $validData = $this->getValidData();
 
         $view = $this->createCellView(static::TESTED_TYPE, null, ['transformer' => static fn (): mixed => $validData] + $this->getTestOptions());
+
+        $this->assertEquals($this->expectedValue(), $view->vars['value']);
+    }
+
+    public function testTransformerReceivesData(): void
+    {
+        $validData = $this->getValidData();
+
+        $view = $this->createCellView(static::TESTED_TYPE, null, [
+            'data' => 'marker',
+            'transformer' => static fn (mixed $data): mixed => 'marker' === $data ? $validData : null,
+        ] + $this->getTestOptions());
 
         $this->assertEquals($this->expectedValue(), $view->vars['value']);
     }

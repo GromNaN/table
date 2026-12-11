@@ -96,6 +96,16 @@ final class TableRegistryTest extends TestCase
         $this->assertSame([], $registry->getColumnType(ColumnType::class)->getExtensions());
     }
 
+    public function testColumnTypeExtensionsKeepRegistrationOrder(): void
+    {
+        $first = new BooleanTypeExtension();
+        $second = new BooleanTypeExtension();
+
+        $registry = $this->createRegistry(columnTypeExtensions: [$first, $second]);
+
+        $this->assertSame([$first, $second], $registry->getColumnType(BooleanType::class)->getExtensions());
+    }
+
     public function testUnregisteredTableTypeIsInstantiated(): void
     {
         $type = $this->createRegistry()->getTableType(PersonTableType::class);

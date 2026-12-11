@@ -60,4 +60,11 @@ final class BooleanTypeTest extends BaseColumnTypeTestCase
 
         $this->createCellView(self::TESTED_TYPE, true, ['value' => 1]);
     }
+
+    public function testFalseValueMustBeString(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->createCellView(self::TESTED_TYPE, false, ['false_value' => 0]);
+    }
 }
