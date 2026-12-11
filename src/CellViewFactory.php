@@ -21,6 +21,13 @@ final readonly class CellViewFactory
         if (\is_object($value) || \is_array($value)) {
             $propertyPath = $this->propertyPath($name, $options);
 
+            // If neither the property path nor a getter is readable, the whole row is
+            // passed on as the value. This is intentional and relied upon by columns
+            // without a matching property (e.g. link, menu or delete columns that need
+            // the whole object) and by CollectionType entries (named 0, 1, ...).
+            // Downside: a typo in a column name silently yields the whole row instead
+            // of an error. Throwing here would require 'property_path' => false on all
+            // of those columns, which is why it is not done.
             if ($this->accessor->isReadable($value, $propertyPath, $options['getter'])) {
                 $value = $this->accessor->getValue($value, $propertyPath, $options['getter']);
             }
