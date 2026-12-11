@@ -3,19 +3,14 @@
 namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\AbstractTableTypeExtension;
-use MichaelKaefer\Table\Accessor\CallbackAccessor;
-use MichaelKaefer\Table\Accessor\ChainAccessor;
-use MichaelKaefer\Table\Accessor\PropertyPathAccessor;
-use MichaelKaefer\Table\CellViewFactory;
 use MichaelKaefer\Table\ColumnType;
 use MichaelKaefer\Table\Renderer\TwigRenderer;
 use MichaelKaefer\Table\TableBuilder;
-use MichaelKaefer\Table\TableBuilderFactory;
 use MichaelKaefer\Table\TableConfig;
 use MichaelKaefer\Table\TableFactory;
-use MichaelKaefer\Table\TableRegistry;
 use MichaelKaefer\Table\TableType;
 use MichaelKaefer\Table\TableViewFactory;
+use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\LinkType;
 use MichaelKaefer\Table\Tests\Fixture\Event;
 use MichaelKaefer\Table\Tests\Fixture\EventRegistration;
@@ -32,8 +27,6 @@ use MichaelKaefer\Table\Tests\Fixture\TableType\EventRegistrationsTableType;
 use MichaelKaefer\Table\Tests\Fixture\TableType\PersonTableType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyPath;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -46,36 +39,15 @@ class IntegrationTest extends TestCase
 
     protected function setUp(): void
     {
-        $tableRegistry = new TableRegistry(
-            new class implements ContainerInterface {
-                private array $services;
-
-                public function __construct()
-                {
-                    $this->services = [
-                        TableType\TableType::class => new TableType\TableType(),
-                        EmptyTableType::class => new EmptyTableType(),
-                        PersonTableType::class => new PersonTableType(),
-                        EventRegistrationsTableType::class => new EventRegistrationsTableType(),
-                        Page::class => new TableType\DataClassType(Page::class, [
-                            'id' => [ColumnType\TextType::class, []],
-                            'name' => [ColumnType\TextType::class, []],
-                            'pageCategories' => [ColumnType\CollectionType::class, []],
-                        ], []),
-                    ];
-                }
-
-                public function get(string $id)
-                {
-                    return $this->services[$id];
-                }
-
-                public function has(string $id): bool
-                {
-                    return isset($this->services[$id]);
-                }
-            },
-            [
+        $builder = Tables::createTableFactoryBuilder()
+            ->addTableTypes([
+                Page::class => new TableType\DataClassType(Page::class, [
+                    'id' => [ColumnType\TextType::class, []],
+                    'name' => [ColumnType\TextType::class, []],
+                    'pageCategories' => [ColumnType\CollectionType::class, []],
+                ], []),
+            ])
+            ->addTableTypeExtensions([
                 new Fixture\TableType\LinkTableTypeExtension(),
                 new class extends AbstractTableTypeExtension {
                     public function getExtendedTypes(): iterable
@@ -88,49 +60,11 @@ class IntegrationTest extends TestCase
                         $builder->add('country', ColumnType\TextType::class);
                     }
                 },
-            ],
-            new class implements ContainerInterface {
-                private array $services;
+            ])
+            ->addColumnTypeExtension(new Fixture\ColumnType\BooleanTypeExtension());
 
-                public function __construct()
-                {
-                    $this->services = [
-                        ColumnType\ColumnType::class => new ColumnType\ColumnType(),
-                        ColumnType\TextType::class => new ColumnType\TextType(),
-                        ColumnType\BooleanType::class => new ColumnType\BooleanType(),
-                        ColumnType\DateTimeType::class => new ColumnType\DateTimeType(),
-                        ColumnType\CollectionType::class => new ColumnType\CollectionType(),
-                        ColumnType\TableType::class => new ColumnType\TableType(),
-                        LinkType::class => new LinkType(),
-                    ];
-                }
-
-                public function get(string $id)
-                {
-                    return $this->services[$id];
-                }
-
-                public function has(string $id): bool
-                {
-                    return isset($this->services[$id]);
-                }
-            },
-            [
-                new Fixture\ColumnType\BooleanTypeExtension(),
-            ],
-        );
-
-        $cellViewFactory = new CellViewFactory(
-            new ChainAccessor([
-                new PropertyPathAccessor(PropertyAccess::createPropertyAccessor()),
-                new CallbackAccessor(),
-            ]),
-            $tableRegistry,
-        );
-
-        $this->tableFactory = new TableFactory(new TableBuilderFactory($tableRegistry));
-
-        $this->tableViewFactory = new TableViewFactory($cellViewFactory, $this->tableFactory);
+        $this->tableFactory = $builder->getTableFactory();
+        $this->tableViewFactory = $builder->getTableViewFactory();
 
         $this->twigRenderer = new TwigRenderer(
             new Environment(

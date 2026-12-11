@@ -33,11 +33,7 @@ final class TableRegistry
 
         $checked[$class] = true;
 
-        if (!$this->tableTypes->has($class)) {
-            throw new \InvalidArgumentException(\sprintf('Table type "%s" could not be found', $class));
-        }
-
-        $type = $this->tableTypes->get($class);
+        $type = self::loadType($this->tableTypes, $class, TableTypeInterface::class, 'Table');
         $parent = $type->getParent();
 
         return $this->resolvedTableTypes[$class] = new ResolvedTableType(
@@ -75,11 +71,7 @@ final class TableRegistry
 
         $checked[$class] = true;
 
-        if (!$this->columnTypes->has($class)) {
-            throw new \InvalidArgumentException(\sprintf('Column type "%s" could not be found', $class));
-        }
-
-        $type = $this->columnTypes->get($class);
+        $type = self::loadType($this->columnTypes, $class, ColumnTypeInterface::class, 'Column');
         $parent = $type->getParent();
 
         return $this->resolvedColumnTypes[$class] = new ResolvedColumnType(
@@ -102,5 +94,18 @@ final class TableRegistry
         }
 
         return $extensions;
+    }
+
+    private static function loadType(ContainerInterface $types, string $class, string $interface, string $kind): object
+    {
+        if ($types->has($class)) {
+            return $types->get($class);
+        }
+
+        if (\class_exists($class) && \is_subclass_of($class, $interface)) {
+            return new $class();
+        }
+
+        throw new \InvalidArgumentException(\sprintf('%s type "%s" could not be found', $kind, $class));
     }
 }

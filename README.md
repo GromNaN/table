@@ -103,6 +103,23 @@ The result will be:
 </table>
 ```
 
+## Usage without Symfony
+
+Without the bundle, create the factories with `Tables` (similar to `Forms` in Symfony Forms). Types without
+constructor arguments are instantiated automatically, so only types with dependencies, extensions and named
+types have to be registered:
+
+```php
+use MichaelKaefer\Table\Tables;
+
+$builder = Tables::createTableFactoryBuilder()
+    ->addTableTypeExtension(new MyTableTypeExtension())
+    ->addColumnType(new LinkType($urlGenerator));
+
+$tableConfig = $builder->getTableFactory()->create(BookTableType::class);
+$tableView = $builder->getTableViewFactory()->create($tableConfig, $iterable);
+```
+
 ## Table types
 
 Instead of using attributes to configure your table you can create a `TableType`:
