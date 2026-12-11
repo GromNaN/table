@@ -2,11 +2,14 @@
 
 namespace MichaelKaefer\Table\Tests;
 
+use MichaelKaefer\Table\ColumnType\BooleanType;
+use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountryCategory;
+use MichaelKaefer\Table\Tests\Fixture\PersonWithoutDefaults;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CellViewFactoryTest extends ColumnTypeTestCase
@@ -35,6 +38,10 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
         yield ['country.category.id', new Person(country: new PersonCountry(category: new PersonCountryCategory(id: 1))), 1];
         yield ['[country][category][id]', ['country' => ['category' => ['id' => 1]]], 1];
         yield ['[country][category][id]', ['country' => []], null];
+        yield ['country.name', new Person(), null];
+        yield ['country.category.id', new Person(country: new PersonCountry()), null];
+        yield ['name', new PersonWithoutDefaults(), null];
+        yield ['country.name', new PersonWithoutDefaults(), null];
     }
 
     public function testNotReadablePropertyPathPassesRow(): void
@@ -42,6 +49,12 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
         $person = new Person();
 
         $this->assertSame($person, $this->createCellViewFromRow(TextType::class, $person, 'foo')->vars['value']);
+    }
+
+    public function testUninitializedPropertyIsEmpty(): void
+    {
+        $this->assertSame('n', $this->createCellViewFromRow(BooleanType::class, new PersonWithoutDefaults(), 'active')->vars['value']);
+        $this->assertNull($this->createCellViewFromRow(DateTimeType::class, new PersonWithoutDefaults(), 'country.name')->vars['value']);
     }
 
     public function testScalarRowIsPassedThrough(): void
