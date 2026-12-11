@@ -29,6 +29,7 @@ final class ColumnType extends AbstractColumnType
             ->setAllowedTypes('head', 'boolean')
             ->setAllowedTypes('attr', 'array')
             ->setAllowedTypes('property_path', ['boolean', 'null', 'string', PropertyPathInterface::class])
+            ->setAllowedValues('property_path', static fn ($value): bool => true !== $value)
             ->setAllowedTypes('getter', ['null', 'callable'])
             ->setAllowedTypes('priority', 'int')
             ->setAllowedTypes('data_class', ['string', 'null'])

@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\PropertyAccess\PropertyPath;
 
 /**
@@ -85,6 +86,13 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $view = $this->createCellViewFromRow(static::TESTED_TYPE, ['foo' => $this->getValidData()], 'bar', ['property_path' => new PropertyPath('[foo]')] + $this->getTestOptions());
 
         $this->assertEquals($this->expectedValue(), $view->vars['value']);
+    }
+
+    public function testPropertyPathTrueIsInvalid(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->createCellViewFromRow(static::TESTED_TYPE, ['foo' => $this->getValidData()], 'foo', ['property_path' => true] + $this->getTestOptions());
     }
 
     public function testGetter(): void
