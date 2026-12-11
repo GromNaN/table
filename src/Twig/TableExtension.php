@@ -20,8 +20,11 @@ final class TableExtension extends AbstractExtension
         ];
     }
 
-    public function table(TableView $view): string
+    /**
+     * @param array<int, string>|null $themes Overrides the configured themes
+     */
+    public function table(TableView $view, ?array $themes = null): string
     {
-        return $this->renderer->render($view);
+        return $this->renderer->render($view, $themes);
     }
 }

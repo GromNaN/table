@@ -1,0 +1,117 @@
+{#- Renders a table as GitHub Flavored Markdown. Values are HTML escaped, as Markdown is usually rendered to HTML. -#}
+
+{%- block table -%}
+    {%- set columns = ((head is not empty ? head : body)|first|default([]))|length -%}
+    {%- if columns > 0 -%}
+        {{- block('table_head') -}}
+        {{- block('table_body') -}}
+        {%- if foot is not empty -%}{{- block('table_foot') -}}{%- endif -%}
+    {%- endif -%}
+{%- endblock table -%}
+
+{#- Markdown has exactly one header row, followed by the separator row. Further head rows are rendered as normal rows. -#}
+{%- block table_head -%}
+    {%- if head is not empty -%}
+        {%- with { rows: [head|first] } -%}{{- block('rows') -}}{%- endwith -%}
+    {%- else -%}
+        {{- block('empty_row') -}}
+    {%- endif -%}
+    {{- block('separator_row') -}}
+    {%- if head|length > 1 -%}
+        {%- with { rows: head|slice(1) } -%}{{- block('rows') -}}{%- endwith -%}
+    {%- endif -%}
+{%- endblock table_head -%}
+
+{%- block table_body -%}
+    {%- with { rows: body } -%}{{- block('rows') -}}{%- endwith -%}
+{%- endblock table_body -%}
+
+{#- Markdown has no footer: foot rows are appended as normal rows. -#}
+{%- block table_foot -%}
+    {%- with { rows: foot } -%}{{- block('rows') -}}{%- endwith -%}
+{%- endblock table_foot -%}
+
+{%- block empty_row -%}
+    |{% for i in 1..columns %}   |{% endfor %}{{ "\n" }}
+{%- endblock empty_row -%}
+
+{%- block separator_row -%}
+    |{% for i in 1..columns %} --- |{% endfor %}{{ "\n" }}
+{%- endblock separator_row -%}
+
+{%- block rows -%}
+    {%- for row in rows -%}
+        {{- block('row') -}}
+    {%- endfor -%}
+{%- endblock rows -%}
+
+{%- block row -%}
+    |{{ block('cells') }}{{ "\n" }}
+{%- endblock row -%}
+
+{%- block cells -%}
+    {%- for cell in row -%}
+        {{- block('cell') -}}
+    {%- endfor -%}
+{%- endblock cells -%}
+
+{%- block cell -%}
+    {{ ' ' }}{{ block('cell_inline') }} |
+{%- endblock cell -%}
+
+{#- The content of a cell must be on one line and must not contain an unescaped "|". -#}
+{%- block cell_inline -%}
+    {%- apply replace({'|': '\\|', "\r\n": '<br>', "\r": '<br>', "\n": '<br>'})|raw -%}
+        {{- block('cell_content') -}}
+    {%- endapply -%}
+{%- endblock cell_inline -%}
+
+{%- block cell_content -%}
+    {%- with cell.vars only -%}
+        {%- set block_rendered = false -%}
+        {%- for block_prefix in block_prefixes -%}
+            {%- if not block_rendered and block(block_prefix ~ '_cell') is defined -%}
+                {{- block(block_prefix ~ '_cell') -}}
+                {%- set block_rendered = true -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {%- if not block_rendered -%}
+            {{- block((block_prefixes|first) ~ '_cell') -}}
+        {%- endif -%}
+    {%- endwith -%}
+{%- endblock cell_content -%}
+
+{%- block column_cell -%}
+    {{ value }}
+{%- endblock column_cell -%}
+
+{%- block text_cell -%}
+    {{ value }}
+{%- endblock text_cell -%}
+
+{%- block collection_cell -%}
+    {%- for cell in value -%}
+        {{- block('cell_content') -}}{% if not loop.last %}{{ block('collection_separator') }}{% endif %}
+    {%- endfor -%}
+{%- endblock collection_cell -%}
+
+{%- block collection_separator -%}
+    {{ ', ' }}
+{%- endblock collection_separator -%}
+
+{#- Markdown has no nested tables: the cells of the body are flattened. -#}
+{%- block table_cell -%}
+    {%- for nested_row in value.vars.body -%}
+        {%- for cell in nested_row -%}
+            {{- block('cell_content') -}}{% if not loop.last %}{{ block('collection_separator') }}{% endif %}
+        {%- endfor -%}
+        {%- if not loop.last %}{{ block('table_row_separator') }}{% endif -%}
+    {%- endfor -%}
+{%- endblock table_cell -%}
+
+{%- block table_row_separator -%}
+    {{ '; ' }}
+{%- endblock table_row_separator -%}
+
+{#- Markdown has no HTML attributes. -#}
+{%- block attributes -%}{%- endblock attributes -%}

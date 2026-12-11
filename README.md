@@ -192,9 +192,41 @@ $builder
     ->add('name', TextType::class, ['property_path' => '[name]']);
 ```
 
+## Rendering other themes
+
+The themes passed to the `table()` function override the configured themes for one table:
+
+```twig
+{{ table(table, ['@MichaelKaeferTable/table.md.twig']) }}
+```
+
+The same works with the renderer:
+
+```php
+$markdown = $this->renderer->render($tableView, ['@MichaelKaeferTable/table.md.twig']);
+```
+
+## Rendering Markdown
+
+The theme `@MichaelKaeferTable/table.md.twig` renders a table as GitHub Flavored Markdown:
+
+```markdown
+| id | title |
+| --- | --- |
+| 1 | My first book |
+| 2 | My second \| book |
+```
+
+- Values are HTML escaped, as Markdown is usually rendered to HTML, `|` is escaped as `\|` and line breaks are
+  replaced by `<br>`
+- Without a head an empty header row is rendered, as Markdown requires one
+- Foot rows are appended as normal rows
+- Nested tables are flattened: cells are separated by `, ` and rows by `; `
+- HTML attributes (`attr`, `label_attr`, ...) are ignored
+
 ## Creating a custom theme
 
-The component provides three themes. Your app configures which should be used in `config/packages/michael_kaefer_table.yaml`:
+The component provides four themes. Your app configures which should be used in `config/packages/michael_kaefer_table.yaml`:
 
 ```yaml
 michael_kaefer_table:

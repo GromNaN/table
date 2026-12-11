@@ -410,6 +410,17 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable('<table><tbody><tr><td><span>y</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
     }
 
+    public function testThemesPassedToRenderOverrideConfiguredThemes(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, []);
+        $renderer = new TwigRenderer($this->twig, ['table.html.twig']);
+        $view = $this->tableViewFactory->create($table, [new Person(name: 'foo')]);
+
+        $this->assertSame('<table><tbody><tr><td>foo</td></tr></tbody></table>', $renderer->render($view));
+        $this->assertSame('<table><tbody><tr><td><span>foo</span></td></tr></tbody></table>', $renderer->render($view, ['custom_theme.html.twig', 'table.html.twig']));
+    }
+
     #[DataProvider('bootstrapThemes')]
     public function testBootstrapTheme(string $theme): void
     {
