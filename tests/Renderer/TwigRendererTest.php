@@ -108,6 +108,11 @@ final class TwigRendererTest extends TableIntegrationTestCase
             [new Person(active: true)],
             '<td>y</td>',
         ];
+        yield 'type without theme block falls back to column block' => [
+            ['name', ColumnType\ColumnType::class, []],
+            [new Person(name: 'foo')],
+            '<td>foo</td>',
+        ];
         yield 'cell attr' => [
             ['name', ColumnType\TextType::class, ['attr' => ['class' => 'foo', 'hidden' => true, 'disabled' => false]]],
             [new Person(name: 'foo')],
