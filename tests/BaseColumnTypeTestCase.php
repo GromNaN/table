@@ -43,7 +43,7 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $this->assertSame([], $view->vars['attr']);
         $this->assertFalse($view->vars['head']);
         $this->assertSame(0, $view->vars['priority']);
-        $this->assertSame('column', $view->vars['block_prefixes'][\array_key_last($view->vars['block_prefixes'])]);
+        $this->assertSame(['column'], \array_slice($view->vars['block_prefixes'], -1));
     }
 
     public function testAttr(): void

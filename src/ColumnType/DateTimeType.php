@@ -16,7 +16,7 @@ final class DateTimeType extends AbstractColumnType
             ->setAllowedTypes('format', 'string');
     }
 
-    public function getParent(): ?string
+    public function getParent(): string
     {
         return TextType::class;
     }

@@ -31,6 +31,8 @@ final class TableFactoryBuilder
 
     private ?AccessorInterface $accessor = null;
 
+    private ?TableRegistry $tableRegistry = null;
+
     private ?TableFactory $tableFactory = null;
 
     private ?TableViewFactory $tableViewFactory = null;
@@ -39,7 +41,7 @@ final class TableFactoryBuilder
      * Registers a table type instance. It is identified by its class unless
      * a name is given (for example the data class of a DataClassType).
      */
-    public function addTableType(TableTypeInterface $type, ?string $name = null): TableFactoryBuilder
+    public function addTableType(TableTypeInterface $type, ?string $name = null): self
     {
         $this->tableTypes[$name ?? $type::class] = $type;
 
@@ -49,7 +51,7 @@ final class TableFactoryBuilder
     /**
      * @param array<int|string, TableTypeInterface> $types String keys are used as names
      */
-    public function addTableTypes(array $types): TableFactoryBuilder
+    public function addTableTypes(array $types): self
     {
         foreach ($types as $name => $type) {
             $this->addTableType($type, \is_string($name) ? $name : null);
@@ -58,7 +60,7 @@ final class TableFactoryBuilder
         return $this;
     }
 
-    public function addTableTypeExtension(TableTypeExtensionInterface $extension): TableFactoryBuilder
+    public function addTableTypeExtension(TableTypeExtensionInterface $extension): self
     {
         $this->tableTypeExtensions[] = $extension;
 
@@ -68,7 +70,7 @@ final class TableFactoryBuilder
     /**
      * @param TableTypeExtensionInterface[] $extensions
      */
-    public function addTableTypeExtensions(array $extensions): TableFactoryBuilder
+    public function addTableTypeExtensions(array $extensions): self
     {
         foreach ($extensions as $extension) {
             $this->addTableTypeExtension($extension);
@@ -77,7 +79,7 @@ final class TableFactoryBuilder
         return $this;
     }
 
-    public function addColumnType(ColumnTypeInterface $type): TableFactoryBuilder
+    public function addColumnType(ColumnTypeInterface $type): self
     {
         $this->columnTypes[$type::class] = $type;
 
@@ -87,7 +89,7 @@ final class TableFactoryBuilder
     /**
      * @param ColumnTypeInterface[] $types
      */
-    public function addColumnTypes(array $types): TableFactoryBuilder
+    public function addColumnTypes(array $types): self
     {
         foreach ($types as $type) {
             $this->addColumnType($type);
@@ -96,7 +98,7 @@ final class TableFactoryBuilder
         return $this;
     }
 
-    public function addColumnTypeExtension(ColumnTypeExtensionInterface $extension): TableFactoryBuilder
+    public function addColumnTypeExtension(ColumnTypeExtensionInterface $extension): self
     {
         $this->columnTypeExtensions[] = $extension;
 
@@ -106,7 +108,7 @@ final class TableFactoryBuilder
     /**
      * @param ColumnTypeExtensionInterface[] $extensions
      */
-    public function addColumnTypeExtensions(array $extensions): TableFactoryBuilder
+    public function addColumnTypeExtensions(array $extensions): self
     {
         foreach ($extensions as $extension) {
             $this->addColumnTypeExtension($extension);
@@ -115,7 +117,7 @@ final class TableFactoryBuilder
         return $this;
     }
 
-    public function setAccessor(AccessorInterface $accessor): TableFactoryBuilder
+    public function setAccessor(AccessorInterface $accessor): self
     {
         $this->accessor = $accessor;
 
@@ -124,42 +126,38 @@ final class TableFactoryBuilder
 
     public function getTableFactory(): TableFactory
     {
-        $this->build();
-
-        return $this->tableFactory;
+        return $this->tableFactory ??= new TableFactory(new TableBuilderFactory($this->getTableRegistry()));
     }
 
     public function getTableViewFactory(): TableViewFactory
     {
-        $this->build();
-
-        return $this->tableViewFactory;
+        return $this->tableViewFactory ??= new TableViewFactory(
+            new CellViewFactory($this->accessor ?? self::createDefaultAccessor(), $this->getTableRegistry()),
+            $this->getTableFactory(),
+        );
     }
 
-    private function build(): void
+    private static function createDefaultAccessor(): AccessorInterface
     {
-        if ($this->tableFactory && $this->tableViewFactory) {
-            return;
-        }
+        return new ChainAccessor([
+            new PropertyPathAccessor(PropertyAccess::createPropertyAccessor()),
+            new CallbackAccessor(),
+        ]);
+    }
 
-        $tableRegistry = new TableRegistry(
+    private function getTableRegistry(): TableRegistry
+    {
+        return $this->tableRegistry ??= new TableRegistry(
             new TypeContainer($this->tableTypes),
             $this->tableTypeExtensions,
             new TypeContainer($this->columnTypes),
             $this->columnTypeExtensions,
         );
-
-        $accessor = $this->accessor ?? new ChainAccessor([
-            new PropertyPathAccessor(PropertyAccess::createPropertyAccessor()),
-            new CallbackAccessor(),
-        ]);
-
-        $this->tableFactory = new TableFactory(new TableBuilderFactory($tableRegistry));
-        $this->tableViewFactory = new TableViewFactory(new CellViewFactory($accessor, $tableRegistry), $this->tableFactory);
     }
 
-    private function reset(): TableFactoryBuilder
+    private function reset(): self
     {
+        $this->tableRegistry = null;
         $this->tableFactory = null;
         $this->tableViewFactory = null;
 

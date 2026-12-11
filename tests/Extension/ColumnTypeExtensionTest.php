@@ -65,6 +65,7 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
     {
         $view = $this->createCellView(BooleanType::class, true);
 
+        $this->assertArrayHasKey('text_extension', $view->vars);
         $this->assertTrue($view->vars['text_extension']);
         // TextType and its extension run before BooleanType transforms the data
         $this->assertSame('Yes', $view->vars['value']);

@@ -7,12 +7,12 @@ use Psr\Container\ContainerInterface;
 final class TableRegistry
 {
     /**
-     * @var array<class-string, ResolvedTableType>
+     * @var array<string, ResolvedTableType>
      */
     private array $resolvedTableTypes = [];
 
     /**
-     * @var array<class-string, ResolvedColumnType>
+     * @var array<string, ResolvedColumnType>
      */
     private array $resolvedColumnTypes = [];
 
@@ -96,10 +96,23 @@ final class TableRegistry
         return $extensions;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $interface
+     *
+     * @return T
+     */
     private static function loadType(ContainerInterface $types, string $class, string $interface, string $kind): object
     {
         if ($types->has($class)) {
-            return $types->get($class);
+            $type = $types->get($class);
+
+            if (!$type instanceof $interface) {
+                throw new \InvalidArgumentException(\sprintf('%s type "%s" must implement "%s", got "%s".', $kind, $class, $interface, \get_debug_type($type)));
+            }
+
+            return $type;
         }
 
         if (\class_exists($class) && \is_subclass_of($class, $interface)) {

@@ -57,6 +57,6 @@ final class DateTimeTypeTest extends BaseColumnTypeTestCase
 
     private static function date(): \DateTimeImmutable
     {
-        return \DateTimeImmutable::createFromFormat(\DateTimeInterface::RFC3339_EXTENDED, '2013-10-14T09:00:00.000+02:00');
+        return new \DateTimeImmutable('2013-10-14T09:00:00+02:00');
     }
 }

@@ -18,7 +18,7 @@ final class BooleanType extends AbstractColumnType
             ->setAllowedTypes('false_value', 'string');
     }
 
-    public function getParent(): ?string
+    public function getParent(): string
     {
         return TextType::class;
     }

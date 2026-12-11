@@ -52,7 +52,7 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
     public function testGetterIsUsedIfPropertyPathIsNotReadable(): void
     {
         $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'label', [
-            'getter' => static fn (Person $person): string => \strtoupper($person->name),
+            'getter' => static fn (Person $person): string => \strtoupper($person->name ?? ''),
         ]);
 
         $this->assertSame('FOO', $view->vars['value']);
@@ -61,7 +61,7 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
     public function testGetterTakesPrecedenceOverPropertyPath(): void
     {
         $view = $this->createCellViewFromRow(TextType::class, new Person(name: 'foo'), 'name', [
-            'getter' => static fn (Person $person): string => \strtoupper($person->name),
+            'getter' => static fn (Person $person): string => \strtoupper($person->name ?? ''),
         ]);
 
         $this->assertSame('FOO', $view->vars['value']);

@@ -60,7 +60,7 @@ final readonly class CellViewFactory
         ]);
     }
 
-    private function propertyPath(string $name, array $options): ?PropertyPathInterface
+    private function propertyPath(string|int $name, array $options): ?PropertyPathInterface
     {
         // An explicit getter takes precedence over the property path
         if (null !== $options['getter']) {
@@ -75,7 +75,8 @@ final readonly class CellViewFactory
             return null;
         }
 
-        return new PropertyPath($name);
+        // Entries of CollectionType are named by their (integer) index
+        return new PropertyPath((string) $name);
     }
 
     private function blockPrefixes(ResolvedColumnType $type): array

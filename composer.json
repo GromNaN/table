@@ -19,7 +19,8 @@
     },
     "suggest": {
         "twig/twig": "^3.31",
-        "symfony/dependency-injection": "^8.1"
+        "symfony/dependency-injection": "^8.1",
+        "symfony/translation-contracts": "^3.6"
     },
     "autoload": {
         "psr-4": {
@@ -34,7 +35,10 @@
     "require-dev": {
         "phpunit/phpunit": "^13.0",
         "twig/twig": "^3.31",
-        "symfony/dependency-injection": "^8.1"
+        "symfony/dependency-injection": "^8.1",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "symfony/translation-contracts": "^3.6"
     },
     "extra": {
         "branch-alias": {

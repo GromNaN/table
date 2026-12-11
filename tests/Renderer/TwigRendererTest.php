@@ -416,6 +416,6 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     private static function minifyHtml(string $html): string
     {
-        return \preg_replace('/>\s+</', '><', $html);
+        return \preg_replace('/>\s+</', '><', $html) ?? throw new \RuntimeException(\preg_last_error_msg());
     }
 }

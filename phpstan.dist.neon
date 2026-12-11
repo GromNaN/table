@@ -1,0 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    ignoreErrors:
+        # Value types of option arrays (array<string, mixed>) would have to be
+        # repeated on every configureOptions()/buildView()/buildTable() and add no safety
+        - identifier: missingType.iterableValue

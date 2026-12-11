@@ -21,6 +21,10 @@ final readonly class PropertyPathAccessor implements AccessorInterface
 
     public function getValue(object|array $objectOrArray, ?PropertyPathInterface $propertyPath, ?callable $getter): mixed
     {
+        if (null === $propertyPath) {
+            throw new \InvalidArgumentException('Unable to read from the given data as no property path is defined.');
+        }
+
         try {
             return $this->propertyAccessor->getValue($objectOrArray, $propertyPath);
         } catch (PropertyAccessException $e) {

@@ -60,6 +60,14 @@ final class TableRegistryTest extends TestCase
         $this->createRegistry()->getColumnType(\stdClass::class);
     }
 
+    public function testRegisteredColumnTypeMustImplementInterface(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Column type "foo" must implement "MichaelKaefer\Table\ColumnTypeInterface", got "stdClass".');
+
+        $this->createRegistry(columnTypes: ['foo' => new \stdClass()])->getColumnType('foo');
+    }
+
     public function testCircularColumnType(): void
     {
         $this->expectException(\LogicException::class);
@@ -158,7 +166,7 @@ final class TableRegistryTest extends TestCase
             {
             }
 
-            public function getParent(): ?string
+            public function getParent(): string
             {
                 return $this->parent;
             }
@@ -172,7 +180,7 @@ final class TableRegistryTest extends TestCase
             {
             }
 
-            public function getParent(): ?string
+            public function getParent(): string
             {
                 return $this->parent;
             }

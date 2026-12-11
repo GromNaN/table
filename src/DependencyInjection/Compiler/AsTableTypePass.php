@@ -18,7 +18,9 @@ class AsTableTypePass implements CompilerPassInterface
         foreach (\array_keys($container->findTaggedResourceIds('table.as_table_type', false)) as $id) {
             $class = $container->getDefinition($id)->getClass();
 
-            $reflector = $container->getReflectionClass($class);
+            if (!$reflector = $container->getReflectionClass($class)) {
+                throw new InvalidArgumentException(\sprintf('Could not load the class of the service "%s".', $id));
+            }
 
             if (!$attributes = $reflector->getAttributes(AsTableType::class, \ReflectionAttribute::IS_INSTANCEOF)) {
                 throw new InvalidArgumentException(\sprintf('The class "%s" is tagged "table.as_table_type" but has no #[AsTableType] attribute.', $class));
