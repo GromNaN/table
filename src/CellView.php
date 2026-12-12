@@ -13,6 +13,7 @@ final class CellView
      *     head: bool,
      *     priority: int,
      *     block_prefixes: array<int, string>,
+     *     block_suffix: string,
      *     ...<string, mixed>
      * }
      */
@@ -22,6 +23,8 @@ final class CellView
         'head' => false,
         'priority' => 0,
         'block_prefixes' => [],
+        // Selects one of the three Twig blocks: "{prefix}_cell", "{prefix}_head" or "{prefix}_foot"
+        'block_suffix' => 'cell',
     ];
 
     public function __construct(array $vars = [])

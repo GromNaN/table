@@ -9,6 +9,7 @@ use MichaelKaefer\Table\TableType\DataClassType;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\Test\TableIntegrationTestCase;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\LinkType;
+use MichaelKaefer\Table\Tests\Fixture\ColumnType\SortableExtension;
 use MichaelKaefer\Table\Tests\Fixture\Event;
 use MichaelKaefer\Table\Tests\Fixture\EventRegistration;
 use MichaelKaefer\Table\Tests\Fixture\Page;
@@ -60,6 +61,11 @@ final class TwigRendererTest extends TableIntegrationTestCase
                 'pageCategories' => [ColumnType\CollectionType::class, []],
             ], []),
         ];
+    }
+
+    protected function getColumnTypeExtensions(): array
+    {
+        return [new SortableExtension()];
     }
 
     protected function getTableTypeExtensions(): array
@@ -408,6 +414,32 @@ final class TwigRendererTest extends TableIntegrationTestCase
             ->add('active', ColumnType\BooleanType::class, []);
 
         $this->assertTable('<table><tbody><tr><td><span>y</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
+    }
+
+    public function testHeadAndFootBlocks(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['foot' => true])
+            ->add('name', ColumnType\TextType::class, ['sortable' => true])
+            ->add('active', ColumnType\BooleanType::class);
+
+        $this->assertTable(
+            '<table>'
+            .'<thead><tr><th><a href="?sort=name">name</a></th><th><em>active</em></th></tr></thead>'
+            .'<tbody><tr><td>foo</td><td>y</td></tr></tbody>'
+            .'<tfoot><tr><th>name (sortable)</th><th>active</th></tr></tfoot>'
+            .'</table>',
+            $table,
+            [new Person(name: 'foo', active: true)],
+            ['custom_theme_with_head_blocks.html.twig', 'table.html.twig'],
+        );
+    }
+
+    public function testTextCellBlockDoesNotApplyToHeadCells(): void
+    {
+        $table = $this->tableFactory->create(TableType::class)
+            ->add('name', ColumnType\TextType::class);
+
+        $this->assertTable('<table><thead><tr><th>name</th></tr></thead><tbody><tr><td><span>foo</span></td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['custom_theme.html.twig', 'table.html.twig']);
     }
 
     public function testThemesPassedToRenderOverrideConfiguredThemes(): void

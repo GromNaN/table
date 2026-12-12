@@ -58,13 +58,13 @@
     {%- with cell.vars only -%}
         {%- set block_rendered = false -%}
         {%- for block_prefix in block_prefixes -%}
-            {%- if not block_rendered and block(block_prefix ~ '_cell') is defined -%}
-                {{- block(block_prefix ~ '_cell') -}}
+            {%- if not block_rendered and block(block_prefix ~ '_' ~ block_suffix) is defined -%}
+                {{- block(block_prefix ~ '_' ~ block_suffix) -}}
                 {%- set block_rendered = true -%}
             {%- endif -%}
         {%- endfor -%}
         {%- if not block_rendered -%}
-            {{- block((block_prefixes|first) ~ '_cell') -}}
+            {{- block((block_prefixes|first) ~ '_' ~ block_suffix) -}}
         {%- endif -%}
     {%- endwith -%}
 {%- endblock cell_content -%}
@@ -72,6 +72,14 @@
 {%- block column_cell -%}
     {{ value }}
 {%- endblock column_cell -%}
+
+{%- block column_head -%}
+    {{ value }}
+{%- endblock column_head -%}
+
+{%- block column_foot -%}
+    {{ value }}
+{%- endblock column_foot -%}
 
 {%- block text_cell -%}
     {{ value }}

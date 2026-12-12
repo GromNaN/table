@@ -30,7 +30,22 @@ final class TableTypeTest extends TableIntegrationTestCase
         $cell = $this->createView([])->vars['head'][0][0];
 
         $this->assertTrue($cell->vars['head']);
-        $this->assertSame(['text'], $cell->vars['block_prefixes']);
+        $this->assertSame(['text', 'column'], $cell->vars['block_prefixes']);
+        $this->assertSame('head', $cell->vars['block_suffix']);
+    }
+
+    public function testFootCells(): void
+    {
+        $cell = $this->createView([], ['foot' => true])->vars['foot'][0][0];
+
+        $this->assertTrue($cell->vars['head']);
+        $this->assertSame(['text', 'column'], $cell->vars['block_prefixes']);
+        $this->assertSame('foot', $cell->vars['block_suffix']);
+    }
+
+    public function testBodyCells(): void
+    {
+        $this->assertSame('cell', $this->createView([new Person(1)])->vars['body'][0][0]->vars['block_suffix']);
     }
 
     public function testOneBodyRowPerItem(): void

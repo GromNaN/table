@@ -33,4 +33,12 @@ abstract class AbstractColumnType implements ColumnTypeInterface
     public function buildView(CellView $view, array $options): void
     {
     }
+
+    public function buildHeadView(CellView $view, array $options): void
+    {
+    }
+
+    public function buildFootView(CellView $view, array $options): void
+    {
+    }
 }

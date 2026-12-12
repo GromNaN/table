@@ -347,6 +347,47 @@ Finally add a Twig block named `link_cell` to your custom table theme:
 {%- endblock link_cell -%}
 ```
 
+## Head and foot cells
+
+Head and foot cells are rendered with the blocks `{prefix}_head` and `{prefix}_foot` of their column type, just
+like body cells with `{prefix}_cell`. A head cell of a `BooleanType` column looks for `boolean_head`, `text_head`
+and finally `column_head`, which the base theme defines. Their value is the label.
+
+Column types and extensions can add variables to head and foot cells with `buildHeadView()` and
+`buildFootView()`, for example to make columns sortable:
+
+```php
+final class SortableExtension extends AbstractColumnTypeExtension
+{
+    public function __construct(private readonly RequestStack $requestStack)
+    {
+    }
+
+    public function getExtendedTypes(): iterable
+    {
+        yield ColumnType::class;
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefault('sortable', false)->setAllowedTypes('sortable', 'bool');
+    }
+
+    public function buildHeadView(CellView $view, array $options): void
+    {
+        $view->vars['sort_url'] = $options['sortable'] ? '?'.\http_build_query(['sort' => $view->vars['value']]) : null;
+    }
+}
+```
+
+```twig
+{%- block column_head -%}
+    {%- if sort_url -%}<a href="{{ sort_url }}">{{ value }}</a>{%- else -%}{{ value }}{%- endif -%}
+{%- endblock column_head -%}
+```
+
+Sorting the data itself is up to your app, as the component only gets an iterable.
+
 ## Extending table types
 
 Table type extensions allow to add columns to one or multiple tables:

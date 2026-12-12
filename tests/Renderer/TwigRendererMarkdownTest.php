@@ -194,7 +194,7 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $table = $this->tableFactory->create(TableType::class)
             ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
 
-        $this->assertMarkdown("| **Name** |\n| --- |\n| **foo** |\n", $table, [new Person(name: 'foo')], ['custom_theme.md.twig']);
+        $this->assertMarkdown("| _Name_ |\n| --- |\n| **foo** |\n", $table, [new Person(name: 'foo')], ['custom_theme.md.twig']);
     }
 
     public function testThemesCanBePassedToTableFunction(): void

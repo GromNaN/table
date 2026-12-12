@@ -1,0 +1,15 @@
+{%- block column_head -%}
+    {%- if sort_url -%}
+        <a href="{{ sort_url }}">{{ value }}</a>
+    {%- else -%}
+        {{ value }}
+    {%- endif -%}
+{%- endblock column_head -%}
+
+{%- block boolean_head -%}
+    <em>{{ value }}</em>
+{%- endblock boolean_head -%}
+
+{%- block column_foot -%}
+    {{ value }}{% if foot_note %} ({{ foot_note }}){% endif %}
+{%- endblock column_foot -%}

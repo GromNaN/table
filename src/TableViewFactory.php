@@ -19,9 +19,9 @@ final readonly class TableViewFactory
             'head_attr' => $table->options['head_attr'],
             'body_attr' => $table->options['body_attr'],
             'foot_attr' => $table->options['foot_attr'],
-            'head' => $table->options['head'] ? [$this->createHeadOrFootRow($columns)] : [],
+            'head' => $table->options['head'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createHeadCell(...))] : [],
             'body' => $this->createBodyRows($columns, $iterable, new CellContext($this->cellViewFactory, $this->tableFactory, $this)),
-            'foot' => $table->options['foot'] ? [$this->createHeadOrFootRow($columns)] : [],
+            'foot' => $table->options['foot'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createFootCell(...))] : [],
         ]);
     }
 
@@ -52,17 +52,18 @@ final readonly class TableViewFactory
     }
 
     /**
-     * @param array<int, ResolvedColumn> $columns
+     * @param array<int, ResolvedColumn>          $columns
+     * @param \Closure(ResolvedColumn): CellView $createCell
      *
      * @return array<int, CellView>
      */
-    private function createHeadOrFootRow(array $columns): array
+    private function createLabelRow(array $columns, \Closure $createCell): array
     {
         $row = [];
 
         foreach ($columns as $column) {
             try {
-                $row[] = $this->cellViewFactory->createHeadOrFootCell($column);
+                $row[] = $createCell($column);
             } catch (\Throwable $e) {
                 throw new CellException((string) $column->name, $column->type, null, $e);
             }

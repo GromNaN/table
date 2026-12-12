@@ -58,7 +58,7 @@ final readonly class CellViewFactory
 
         $cellView = new CellView();
 
-        $this->buildView($columnType, $cellView, $options);
+        self::callBuildMethods($columnType, 'buildView', $cellView, $options);
 
         $cellView->vars['value'] = $this->transformData($columnType, $value, $options, $context);
         $cellView->vars['head'] = $options['head'];
@@ -69,15 +69,35 @@ final readonly class CellViewFactory
         return $cellView;
     }
 
-    public function createHeadOrFootCell(ResolvedColumn $column): CellView
+    public function createHeadCell(ResolvedColumn $column): CellView
     {
-        return new CellView([
+        return $this->createLabelCell($column, 'head', 'buildHeadView');
+    }
+
+    public function createFootCell(ResolvedColumn $column): CellView
+    {
+        return $this->createLabelCell($column, 'foot', 'buildFootView');
+    }
+
+    /**
+     * @param 'head'|'foot'                   $blockSuffix
+     * @param 'buildHeadView'|'buildFootView' $buildMethod
+     */
+    private function createLabelCell(ResolvedColumn $column, string $blockSuffix, string $buildMethod): CellView
+    {
+        // The build methods can read and change these variables
+        $cellView = new CellView([
             'value' => $this->label($column),
             'head' => true,
             'attr' => $column->options['label_attr'],
             'priority' => $column->options['priority'],
-            'block_prefixes' => ['text'],
+            'block_prefixes' => $column->resolvedType->getBlockPrefixes(),
+            'block_suffix' => $blockSuffix,
         ]);
+
+        self::callBuildMethods($column->resolvedType, $buildMethod, $cellView, $column->options);
+
+        return $cellView;
     }
 
     private function label(ResolvedColumn $column): string|int|null
@@ -134,13 +154,16 @@ final readonly class CellViewFactory
         return $value;
     }
 
-    private function buildView(ResolvedColumnType $type, CellView $cellView, array $options): void
+    /**
+     * @param 'buildView'|'buildHeadView'|'buildFootView' $method
+     */
+    private static function callBuildMethods(ResolvedColumnType $type, string $method, CellView $cellView, array $options): void
     {
         foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {
-            $type->getInnerType()->buildView($cellView, $options);
+            $type->getInnerType()->{$method}($cellView, $options);
 
             foreach ($type->getExtensions() as $columnTypeExtension) {
-                $columnTypeExtension->buildView($cellView, $options);
+                $columnTypeExtension->{$method}($cellView, $options);
             }
         }
     }

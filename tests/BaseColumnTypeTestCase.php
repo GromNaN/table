@@ -35,7 +35,9 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
 
         $this->assertSame('name', $view->vars['value']);
         $this->assertTrue($view->vars['head']);
-        $this->assertSame(['text'], $view->vars['block_prefixes']);
+        $this->assertSame('head', $view->vars['block_suffix']);
+        // Head cells have the block prefixes of the body cells of their column
+        $this->assertSame($this->createCellView(static::TESTED_TYPE, $this->getValidData(), $this->getTestOptions())->vars['block_prefixes'], $view->vars['block_prefixes']);
     }
 
     public function testLabel(): void
