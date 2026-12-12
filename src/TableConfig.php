@@ -4,27 +4,13 @@ namespace MichaelKaefer\Table;
 
 use MichaelKaefer\Table\Exception\ColumnNotFoundException;
 
-final class TableConfig
+final readonly class TableConfig
 {
     /**
-     * The columns keyed by their name, in the order they were added.
-     *
-     * @var array<string, ColumnConfig>
+     * @param array<string, ColumnConfig> $columns
      */
-    public private(set) array $columns = [];
-
-    public function __construct(public private(set) readonly array $options)
+    public function __construct(public array $options, public array $columns = [])
     {
-    }
-
-    /**
-     * Adds a column. A column with the same name is replaced at its position.
-     */
-    public function add(string $name, string $type, array $options = []): self
-    {
-        $this->columns[$name] = new ColumnConfig($name, $type, $options);
-
-        return $this;
     }
 
     public function has(string $name): bool
@@ -33,7 +19,7 @@ final class TableConfig
     }
 
     /**
-     * @throws ColumnNotFoundException If the column does not exist
+     * @throws ColumnNotFoundException
      */
     public function get(string $name): ColumnConfig
     {
@@ -42,15 +28,5 @@ final class TableConfig
         }
 
         return $this->columns[$name];
-    }
-
-    /**
-     * Removes a column. Nothing happens if the column does not exist.
-     */
-    public function remove(string $name): self
-    {
-        unset($this->columns[$name]);
-
-        return $this;
     }
 }

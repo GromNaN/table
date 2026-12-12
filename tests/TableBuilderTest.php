@@ -87,4 +87,35 @@ final class TableBuilderTest extends TestCase
 
         $this->assertSame(['name', 'id'], \array_keys($builder->getTable()->columns));
     }
+
+    public function testGetTableReturnsSnapshot(): void
+    {
+        $builder = new TableBuilder(['head' => true])
+            ->add('id', TextType::class)
+            ->add('name', TextType::class);
+
+        $table = $builder->getTable();
+
+        $builder
+            ->remove('id')
+            ->add('name', BooleanType::class)
+            ->add('createdAt', TextType::class);
+
+        $this->assertSame(['head' => true], $table->options);
+        $this->assertSame(['id', 'name'], \array_keys($table->columns));
+        $this->assertSame(TextType::class, $table->get('name')->type);
+        $this->assertSame(['name', 'createdAt'], \array_keys($builder->getTable()->columns));
+    }
+
+    public function testTableConfigGet(): void
+    {
+        $table = new TableBuilder([])->add('id', TextType::class)->getTable();
+
+        $this->assertTrue($table->has('id'));
+        $this->assertFalse($table->has('name'));
+        $this->assertSame(TextType::class, $table->get('id')->type);
+
+        $this->expectException(ColumnNotFoundException::class);
+        $table->get('name');
+    }
 }

@@ -64,7 +64,7 @@ final class TableFactoryBuilderTest extends TestCase
 
         $builder = Tables::createTableFactoryBuilder()->addColumnType($columnType);
 
-        $table = $builder->getTableFactory()->create(PersonTableType::class)->add('[name]', $columnType::class, []);
+        $table = $builder->getTableFactory()->createBuilder(PersonTableType::class)->add('[name]', $columnType::class, [])->getTable();
 
         $this->assertSame('foo!', $builder->getTableViewFactory()->create($table, [['name' => 'foo']])->vars['body'][0][2]->vars['value']);
     }
@@ -86,7 +86,7 @@ final class TableFactoryBuilderTest extends TestCase
 
         $this->assertNotSame($tableFactory, $builder->getTableFactory());
 
-        $table = $builder->getTableFactory()->create(PersonTableType::class)->add('active', BooleanType::class, []);
+        $table = $builder->getTableFactory()->createBuilder(PersonTableType::class)->add('active', BooleanType::class, [])->getTable();
 
         $this->assertSame('Yes', $builder->getTableViewFactory()->create($table, [new Person(active: true)])->vars['body'][0][2]->vars['value']);
     }

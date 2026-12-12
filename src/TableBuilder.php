@@ -6,48 +6,48 @@ use MichaelKaefer\Table\Exception\ColumnNotFoundException;
 
 final class TableBuilder
 {
-    private TableConfig $table;
+    /**
+     * @var array<string, ColumnConfig>
+     */
+    private array $columns = [];
 
-    public function __construct(array $options)
+    public function __construct(private readonly array $options)
     {
-        $this->table = new TableConfig($options);
     }
 
-    /**
-     * Adds a column. A column with the same name is replaced at its position.
-     */
     public function add(string $name, string $type, array $options = []): self
     {
-        $this->table->add($name, $type, $options);
+        $this->columns[$name] = new ColumnConfig($name, $type, $options);
 
         return $this;
     }
 
     public function has(string $name): bool
     {
-        return $this->table->has($name);
+        return isset($this->columns[$name]);
     }
 
     /**
-     * @throws ColumnNotFoundException If the column does not exist
+     * @throws ColumnNotFoundException
      */
     public function get(string $name): ColumnConfig
     {
-        return $this->table->get($name);
+        if (!isset($this->columns[$name])) {
+            throw new ColumnNotFoundException(\sprintf('The column "%s" does not exist.', $name));
+        }
+
+        return $this->columns[$name];
     }
 
-    /**
-     * Removes a column. Nothing happens if the column does not exist.
-     */
     public function remove(string $name): self
     {
-        $this->table->remove($name);
+        unset($this->columns[$name]);
 
         return $this;
     }
 
     public function getTable(): TableConfig
     {
-        return $this->table;
+        return new TableConfig($this->options, $this->columns);
     }
 }

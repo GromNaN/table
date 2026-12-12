@@ -45,8 +45,9 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add(...$column);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add(...$column)
+            ->getTable();
 
         $this->assertMarkdown("|   |\n| --- |\n| $expected |\n", $table, $iterable);
     }
@@ -143,9 +144,10 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
 
     public function testHeadAndBody(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['attr' => ['class' => 'foo'], 'head_attr' => ['class' => 'bar']])
+        $table = $this->tableFactory->createBuilder(TableType::class, ['attr' => ['class' => 'foo'], 'head_attr' => ['class' => 'bar']])
             ->add('name', ColumnType\TextType::class, ['label' => 'Name', 'label_attr' => ['class' => 'baz']])
-            ->add('active', ColumnType\BooleanType::class, ['label' => 'Active | <yes>']);
+            ->add('active', ColumnType\BooleanType::class, ['label' => 'Active | <yes>'])
+            ->getTable();
 
         $expected = <<<MARKDOWN
             | Name | Active \| &lt;yes&gt; |
@@ -160,24 +162,27 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
 
     public function testEmptyBody(): void
     {
-        $table = $this->tableFactory->create(TableType::class)
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
 
         $this->assertMarkdown("| Name |\n| --- |\n", $table, []);
     }
 
     public function testFootIsAppendedAsRow(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['foot' => true])
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['foot' => true])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
 
         $this->assertMarkdown("| Name |\n| --- |\n| foo |\n| Name |\n", $table, [new Person(name: 'foo')]);
     }
 
     public function testWithoutHeadAndEmptyBodyRendersNothing(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add('name', ColumnType\TextType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
 
         $this->assertMarkdown('', $table, []);
     }
@@ -191,16 +196,18 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
 
     public function testCustomThemeUsingMarkdownTheme(): void
     {
-        $table = $this->tableFactory->create(TableType::class)
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
 
         $this->assertMarkdown("| _Name_ |\n| --- |\n| **foo** |\n", $table, [new Person(name: 'foo')], ['custom_theme.md.twig']);
     }
 
     public function testThemesCanBePassedToTableFunction(): void
     {
-        $table = $this->tableFactory->create(TableType::class)
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name']);
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
         $view = $this->tableViewFactory->create($table, [new Person(name: 'foo')]);
 
         $this->twig->addExtension(new TableExtension(new TwigRenderer($this->twig, ['@MichaelKaeferTable/table.html.twig'])));

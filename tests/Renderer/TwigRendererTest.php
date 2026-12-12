@@ -76,8 +76,9 @@ final class TwigRendererTest extends TableIntegrationTestCase
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add(...$column);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add(...$column)
+            ->getTable();
 
         $expected = <<<HTML
             <table>
@@ -351,12 +352,13 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     public function testLabelAttr(): void
     {
-        $table = $this->tableFactory->create(TableType::class)
+        $table = $this->tableFactory->createBuilder(TableType::class)
             ->add('[price]', ColumnType\TextType::class, [
                 'label' => 'Price',
                 'attr' => ['class' => 'text-end'],
                 'label_attr' => ['class' => 'text-end', 'data-sort' => 'price'],
-            ]);
+            ])
+            ->getTable();
 
         $expected = <<<HTML
             <table>
@@ -378,8 +380,9 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     public function testFoot(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false, 'foot' => true, 'foot_attr' => ['class' => 'foot_attr']])
-            ->add('name', ColumnType\TextType::class, ['label' => 'Name', 'label_attr' => ['class' => 'label_attr']]);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'foot' => true, 'foot_attr' => ['class' => 'foot_attr']])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name', 'label_attr' => ['class' => 'label_attr']])
+            ->getTable();
 
         $expected = <<<HTML
             <table>
@@ -401,8 +404,9 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     public function testFirstThemeDefiningABlockWins(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add('name', ColumnType\TextType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
 
         $this->assertTable('<table><tbody><tr><td><span>foo</span></td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['custom_theme.html.twig', 'table.html.twig']);
         $this->assertTable('<table><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['table.html.twig', 'custom_theme.html.twig']);
@@ -410,17 +414,19 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     public function testThemeBlockOfParentBlockPrefix(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add('active', ColumnType\BooleanType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('active', ColumnType\BooleanType::class, [])
+            ->getTable();
 
         $this->assertTable('<table><tbody><tr><td><span>y</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
     }
 
     public function testHeadAndFootBlocks(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['foot' => true])
+        $table = $this->tableFactory->createBuilder(TableType::class, ['foot' => true])
             ->add('name', ColumnType\TextType::class, ['sortable' => true])
-            ->add('active', ColumnType\BooleanType::class);
+            ->add('active', ColumnType\BooleanType::class)
+            ->getTable();
 
         $this->assertTable(
             '<table>'
@@ -436,16 +442,18 @@ final class TwigRendererTest extends TableIntegrationTestCase
 
     public function testTextCellBlockDoesNotApplyToHeadCells(): void
     {
-        $table = $this->tableFactory->create(TableType::class)
-            ->add('name', ColumnType\TextType::class);
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('name', ColumnType\TextType::class)
+            ->getTable();
 
         $this->assertTable('<table><thead><tr><th>name</th></tr></thead><tbody><tr><td><span>foo</span></td></tr></tbody></table>', $table, [new Person(name: 'foo')], ['custom_theme.html.twig', 'table.html.twig']);
     }
 
     public function testThemesPassedToRenderOverrideConfiguredThemes(): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add('name', ColumnType\TextType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
         $renderer = new TwigRenderer($this->twig, ['table.html.twig']);
         $view = $this->tableViewFactory->create($table, [new Person(name: 'foo')]);
 
@@ -456,8 +464,9 @@ final class TwigRendererTest extends TableIntegrationTestCase
     #[DataProvider('bootstrapThemes')]
     public function testBootstrapTheme(string $theme): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false])
-            ->add('name', ColumnType\TextType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
 
         $this->assertTable('<table class="table"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
     }
@@ -465,8 +474,9 @@ final class TwigRendererTest extends TableIntegrationTestCase
     #[DataProvider('bootstrapThemes')]
     public function testBootstrapThemeKeepsClass(string $theme): void
     {
-        $table = $this->tableFactory->create(TableType::class, ['head' => false, 'attr' => ['class' => 'foo', 'id' => 'bar']])
-            ->add('name', ColumnType\TextType::class, []);
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'attr' => ['class' => 'foo', 'id' => 'bar']])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
 
         $this->assertTable('<table class="foo table" id="bar"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
     }
