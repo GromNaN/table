@@ -169,6 +169,16 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $this->assertMarkdown("| Name |\n| --- |\n", $table, []);
     }
 
+    public function testEmptyCells(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[name]', ColumnType\TextType::class, ['label' => 'Name', 'empty_value' => '-'])
+            ->add('[tags]', ColumnType\CollectionType::class, ['label' => 'Tags'])
+            ->getTable();
+
+        $this->assertMarkdown("| Name | Tags |\n| --- | --- |\n| - |  |\n", $table, [['name' => null, 'tags' => null]]);
+    }
+
     public function testFootIsAppendedAsRow(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class, ['foot' => true])

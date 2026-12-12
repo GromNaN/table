@@ -323,6 +323,23 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable($expected, $table, []);
     }
 
+    public function testEmptyCellsAreRenderedWithEmptyCellBlock(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('[name]', ColumnType\TextType::class, ['empty_value' => '-'])
+            ->add('[tags]', ColumnType\CollectionType::class)
+            ->add('[children]', ColumnType\TableType::class, ['table_type' => EventRegistrationsTableType::class, 'empty_value' => 'none'])
+            ->getTable();
+
+        // The block of the column type is not used: the span of text_cell in custom_theme.html.twig is missing
+        $this->assertTable(
+            '<table><tbody><tr><td>-</td><td></td><td>none</td></tr></tbody></table>',
+            $table,
+            [['name' => null, 'tags' => null, 'children' => null]],
+            ['custom_theme.html.twig', 'table.html.twig'],
+        );
+    }
+
     public function testAttr(): void
     {
         $table = $this->tableFactory->create(Page::class, [

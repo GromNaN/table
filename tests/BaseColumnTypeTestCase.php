@@ -89,6 +89,7 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $this->assertSame([], $view->vars['attr']);
         $this->assertFalse($view->vars['head']);
         $this->assertSame(0, $view->vars['priority']);
+        $this->assertFalse($view->vars['is_empty']);
         $this->assertSame(['column'], \array_slice($view->vars['block_prefixes'], -1));
     }
 
@@ -111,6 +112,49 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $view = $this->createCellView(static::TESTED_TYPE, $this->getValidData(), ['priority' => 5] + $this->getTestOptions());
 
         $this->assertSame(5, $view->vars['priority']);
+    }
+
+    public function testNullIsEmpty(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, null, $this->getTestOptions());
+
+        $this->assertNull($view->vars['value']);
+        $this->assertTrue($view->vars['is_empty']);
+        $this->assertSame($this->createCellView(static::TESTED_TYPE, $this->getValidData(), $this->getTestOptions())->vars['block_prefixes'], $view->vars['block_prefixes']);
+    }
+
+    public function testEmptyValue(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, null, ['empty_value' => '-'] + $this->getTestOptions());
+
+        $this->assertSame('-', $view->vars['value']);
+        $this->assertTrue($view->vars['is_empty']);
+    }
+
+    public function testEmptyValueIsNotUsedForData(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, $this->getValidData(), ['empty_value' => '-'] + $this->getTestOptions());
+
+        $this->assertEquals($this->expectedValue(), $view->vars['value']);
+        $this->assertFalse($view->vars['is_empty']);
+    }
+
+    public function testEmptyValueMustBeString(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->createCellView(static::TESTED_TYPE, null, ['empty_value' => 0] + $this->getTestOptions());
+    }
+
+    public function testTransformerCanTurnDataIntoNull(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, $this->getValidData(), [
+            'empty_value' => '-',
+            'transformer' => static fn (): mixed => null,
+        ] + $this->getTestOptions());
+
+        $this->assertSame('-', $view->vars['value']);
+        $this->assertTrue($view->vars['is_empty']);
     }
 
     public function testNameIsDefaultPropertyPath(): void

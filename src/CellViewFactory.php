@@ -60,7 +60,16 @@ final readonly class CellViewFactory
 
         self::callBuildMethods($columnType, 'buildView', $cellView, $options);
 
-        $cellView->vars['value'] = $this->transformData($columnType, $value, $options, $context);
+        $value = self::applyDataOptions($value, $options);
+
+        if (null === $value) {
+            $cellView->vars['value'] = $options['empty_value'];
+            $cellView->vars['is_empty'] = true;
+        } else {
+            $cellView->vars['value'] = $this->transformData($columnType, $value, $options, $context);
+            $cellView->vars['is_empty'] = false;
+        }
+
         $cellView->vars['head'] = $options['head'];
         $cellView->vars['attr'] = $options['attr'];
         $cellView->vars['priority'] = $options['priority'];
@@ -133,7 +142,11 @@ final readonly class CellViewFactory
         return new PropertyPath((string) $name);
     }
 
-    private function transformData(ResolvedColumnType $type, mixed $value, array $options, CellContext $context): mixed
+    /**
+     * Applies the "data" and "transformer" options, which run before the null
+     * check, so that they can turn null into a value and vice versa.
+     */
+    private static function applyDataOptions(mixed $value, array $options): mixed
     {
         if (null !== $options['data']) {
             $value = $options['data'];
@@ -143,6 +156,11 @@ final readonly class CellViewFactory
             $value = ($options['transformer'])($value);
         }
 
+        return $value;
+    }
+
+    private function transformData(ResolvedColumnType $type, mixed $value, array $options, CellContext $context): mixed
+    {
         foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {
             $value = $type->getInnerType()->transformData($value, $options, $context);
 

@@ -22,12 +22,8 @@ final class DateTimeType extends AbstractColumnType
         return TextType::class;
     }
 
-    public function transformData(mixed $data, array $options, CellContext $context): ?string
+    public function transformData(mixed $data, array $options, CellContext $context): string
     {
-        if (null === $data) {
-            return null;
-        }
-
         if (!$data instanceof \DateTimeInterface) {
             throw new UnexpectedTypeException(\sprintf('Could not build cell view for value of type "%s". Expected value of type "%s".', \get_debug_type($data), \DateTimeInterface::class));
         }

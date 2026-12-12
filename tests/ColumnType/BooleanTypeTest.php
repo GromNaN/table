@@ -37,7 +37,6 @@ final class BooleanTypeTest extends BaseColumnTypeTestCase
         yield [false, 'n'];
         yield [0, 'n'];
         yield ['', 'n'];
-        yield [null, 'n'];
     }
 
     public function testTrueValue(): void

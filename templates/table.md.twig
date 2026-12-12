@@ -68,15 +68,19 @@
 
 {%- block cell_content -%}
     {%- with cell.vars only -%}
-        {%- set block_rendered = false -%}
-        {%- for block_prefix in block_prefixes -%}
-            {%- if not block_rendered and block(block_prefix ~ '_' ~ block_suffix) is defined -%}
-                {{- block(block_prefix ~ '_' ~ block_suffix) -}}
-                {%- set block_rendered = true -%}
+        {%- if is_empty -%}
+            {{- block('empty_cell') -}}
+        {%- else -%}
+            {%- set block_rendered = false -%}
+            {%- for block_prefix in block_prefixes -%}
+                {%- if not block_rendered and block(block_prefix ~ '_' ~ block_suffix) is defined -%}
+                    {{- block(block_prefix ~ '_' ~ block_suffix) -}}
+                    {%- set block_rendered = true -%}
+                {%- endif -%}
+            {%- endfor -%}
+            {%- if not block_rendered -%}
+                {{- block((block_prefixes|first) ~ '_' ~ block_suffix) -}}
             {%- endif -%}
-        {%- endfor -%}
-        {%- if not block_rendered -%}
-            {{- block((block_prefixes|first) ~ '_' ~ block_suffix) -}}
         {%- endif -%}
     {%- endwith -%}
 {%- endblock cell_content -%}
@@ -92,6 +96,11 @@
 {%- block column_foot -%}
     {{ value }}
 {%- endblock column_foot -%}
+
+{#- Body cells whose data is null, regardless of the column type. -#}
+{%- block empty_cell -%}
+    {{ value }}
+{%- endblock empty_cell -%}
 
 {%- block text_cell -%}
     {{ value }}

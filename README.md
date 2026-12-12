@@ -388,6 +388,24 @@ final class SortableExtension extends AbstractColumnTypeExtension
 
 Sorting the data itself is up to your app, as the component only gets an iterable.
 
+## Empty cells
+
+If the data of a body cell is `null` (after the `data` and `transformer` options), the column type does not
+transform it, so column types never have to handle `null`. Instead the cell gets the `empty_value` option as its
+value (default `null`) and the variable `is_empty` is `true`:
+
+```php
+$builder->add('publishedAt', DateTimeType::class, ['empty_value' => '–']);
+```
+
+Empty cells of all column types are rendered with the block `empty_cell`, which you can override in your theme:
+
+```twig
+{%- block empty_cell -%}
+    <span class="text-muted">{{ value|default('–') }}</span>
+{%- endblock empty_cell -%}
+```
+
 ## Extending table types
 
 Table type extensions allow to add columns to one or multiple tables:

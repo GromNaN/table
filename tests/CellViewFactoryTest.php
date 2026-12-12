@@ -55,8 +55,8 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
 
     public function testUninitializedPropertyIsEmpty(): void
     {
-        $this->assertSame('n', $this->createCellViewFromRow(BooleanType::class, new PersonWithoutDefaults(), 'active')->vars['value']);
-        $this->assertNull($this->createCellViewFromRow(DateTimeType::class, new PersonWithoutDefaults(), 'country.name')->vars['value']);
+        $this->assertTrue($this->createCellViewFromRow(BooleanType::class, new PersonWithoutDefaults(), 'active')->vars['is_empty']);
+        $this->assertTrue($this->createCellViewFromRow(DateTimeType::class, new PersonWithoutDefaults(), 'country.name')->vars['is_empty']);
     }
 
     public function testScalarRowIsPassedThrough(): void

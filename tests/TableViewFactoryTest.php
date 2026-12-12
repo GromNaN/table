@@ -78,7 +78,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
             ->getTable();
 
         try {
-            $this->tableViewFactory->create($table, [['children' => null]]);
+            $this->tableViewFactory->create($table, [['children' => 'foo']]);
             $this->fail('No exception thrown.');
         } catch (CellException $e) {
             $this->assertInstanceOf(\TypeError::class, $e->getPrevious());
