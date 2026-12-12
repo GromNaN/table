@@ -2,6 +2,9 @@
 
 namespace MichaelKaefer\Table\Tests\Fixture\Guesser;
 
+use MichaelKaefer\Table\Tests\Fixture\Enum\Status;
+use MichaelKaefer\Table\Tests\Fixture\Enum\Suit;
+
 final class TypedProperties
 {
     public bool $bool = false;
@@ -16,6 +19,8 @@ final class TypedProperties
     public \DateTimeInterface $dateTimeInterface;
     /** @var \ArrayObject<int, mixed> */
     public \ArrayObject $arrayObject;
+    public ?Status $backedEnum = null;
+    public Suit $pureEnum = Suit::Hearts;
     public \stdClass $object;
     public mixed $mixed = null;
     public int|string $union = 0;

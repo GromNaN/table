@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Guesser;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\ColumnType\EnumType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\ColumnTypeGuesserInterface;
 use MichaelKaefer\Table\Guess\Guess;
@@ -38,6 +39,7 @@ final class PropertyTypeGuesser implements ColumnTypeGuesserInterface
             'int' === $name, 'float' === $name, 'string' === $name => new TypeGuess(TextType::class, [], Guess::MEDIUM_CONFIDENCE),
             $type->isBuiltin() => null,
             \is_a($name, \DateTimeInterface::class, true) => new TypeGuess(DateTimeType::class, [], Guess::HIGH_CONFIDENCE),
+            \enum_exists($name) => new TypeGuess(EnumType::class, [], Guess::HIGH_CONFIDENCE),
             \is_a($name, \Traversable::class, true) => new TypeGuess(CollectionType::class, [], Guess::MEDIUM_CONFIDENCE),
             default => null,
         };

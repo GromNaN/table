@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Tests\Guesser;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\ColumnType\EnumType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Guess\Guess;
 use MichaelKaefer\Table\Guesser\PropertyTypeGuesser;
@@ -26,6 +27,8 @@ final class PropertyTypeGuesserTest extends TestCase
         yield 'iterable' => ['iterable', CollectionType::class, Guess::MEDIUM_CONFIDENCE];
         yield 'DateTimeImmutable' => ['dateTimeImmutable', DateTimeType::class, Guess::HIGH_CONFIDENCE];
         yield 'DateTimeInterface' => ['dateTimeInterface', DateTimeType::class, Guess::HIGH_CONFIDENCE];
+        yield 'backed enum' => ['backedEnum', EnumType::class, Guess::HIGH_CONFIDENCE];
+        yield 'pure enum' => ['pureEnum', EnumType::class, Guess::HIGH_CONFIDENCE];
         yield 'Traversable' => ['arrayObject', CollectionType::class, Guess::MEDIUM_CONFIDENCE];
         yield 'private' => ['private', BooleanType::class, Guess::HIGH_CONFIDENCE];
     }

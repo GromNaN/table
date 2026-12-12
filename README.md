@@ -42,6 +42,7 @@ explicitly, for example `#[TableColumn(DateTimeType::class)]`. Available column 
 - [CollectionType](src/ColumnType/CollectionType.php) - Allows to combine multiple separate values in one column, for example multiple categories of a book
 - [ColumnType](src/ColumnType/ColumnType.php) - The base of all other types
 - [DateTimeType](src/ColumnType/DateTimeType.php)
+- [EnumType](src/ColumnType/EnumType.php)
 - [NumberType](src/ColumnType/NumberType.php)
 - [TableType](src/ColumnType/TableType.php) - Allows to render another table in a column
 - [TextType](src/ColumnType/TextType.php)
@@ -434,6 +435,38 @@ $builder->add('publishedAt', DateTimeType::class, [
 To format all dates of your app locale aware, set these options as defaults with a column type extension (see
 [Extending column types](#extending-column-types)).
 
+## Enums
+
+`EnumType` renders the name of an enum case by default. Enums implementing `TranslatableInterface` are translated
+instead (see [Translating labels and values](#translating-labels-and-values)), which is usually the best way to
+label them, as the label is then defined once for all tables:
+
+```php
+enum Status: string implements TranslatableInterface
+{
+    case Active = 'active';
+    case Archived = 'archived';
+
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
+    {
+        return $translator->trans('status.'.$this->value, domain: 'enums', locale: $locale);
+    }
+}
+```
+
+The `case_label` option overrides both for a column. If the data are the values of a backed enum instead of its
+cases (e.g. rows fetched as arrays), set the `class` option:
+
+```php
+$builder->add('[status]', EnumType::class, [
+    'class' => Status::class,
+    'case_label' => fn (Status $status): string => ucfirst($status->value),
+]);
+```
+
+The variable `data` holds the case, so themes can e.g. color a badge per case (see
+[The untransformed data](#the-untransformed-data)).
+
 ## Formatting numbers
 
 `NumberType` formats ints, floats and numeric strings, e.g. the strings of Doctrine `decimal` columns. By default
@@ -639,6 +672,7 @@ native PHP type of the property:
 |----------------------------------------------------|------------------|
 | `bool`                                             | `BooleanType`    |
 | `\DateTimeInterface`                               | `DateTimeType`   |
+| enums                                              | `EnumType`       |
 | `array`, `iterable`, `\Traversable` (`Collection`) | `CollectionType` |
 | `int`, `float`, `string`                           | `TextType`       |
 
