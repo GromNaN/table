@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Test;
 use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnTypeExtensionInterface;
 use MichaelKaefer\Table\ColumnTypeInterface;
+use MichaelKaefer\Table\RowView;
 use MichaelKaefer\Table\TableFactory;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableTypeExtensionInterface;
@@ -78,19 +79,19 @@ abstract class TableIntegrationTestCase extends TestCase
     /**
      * Maps cell views to their values.
      *
-     * @param array<int, CellView> $cells
+     * @param array<int, CellView>|RowView $cells
      *
      * @return array<int, mixed>
      */
-    protected static function cellValues(array $cells): array
+    protected static function cellValues(array|RowView $cells): array
     {
-        return \array_map(static fn (CellView $cell): mixed => $cell->vars['value'], $cells);
+        return \array_map(static fn (CellView $cell): mixed => $cell->vars['value'], $cells instanceof RowView ? $cells->cells : $cells);
     }
 
     /**
      * Maps rows of cell views (e.g. TableView::$vars['body']) to their values.
      *
-     * @param array<int, array<int, CellView>> $rows
+     * @param array<int, array<int, CellView>|RowView> $rows
      *
      * @return array<int, array<int, mixed>>
      */

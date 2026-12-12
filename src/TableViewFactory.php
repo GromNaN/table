@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table;
 
 use MichaelKaefer\Table\Exception\CellException;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 
 final readonly class TableViewFactory
 {
@@ -20,7 +21,7 @@ final readonly class TableViewFactory
             'body_attr' => $table->options['body_attr'],
             'foot_attr' => $table->options['foot_attr'],
             'head' => $table->options['head'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createHeadCell(...))] : [],
-            'body' => $this->createBodyRows($columns, $iterable, new CellContext($this->cellViewFactory, $this->tableFactory, $this)),
+            'body' => $this->createBodyRows($columns, $iterable, $table->options['row_attr'], new CellContext($this->cellViewFactory, $this->tableFactory, $this)),
             'foot' => $table->options['foot'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createFootCell(...))] : [],
         ]);
     }
@@ -54,10 +55,8 @@ final readonly class TableViewFactory
     /**
      * @param array<int, ResolvedColumn>         $columns
      * @param \Closure(ResolvedColumn): CellView $createCell
-     *
-     * @return array<int, CellView>
      */
-    private function createLabelRow(array $columns, \Closure $createCell): array
+    private function createLabelRow(array $columns, \Closure $createCell): RowView
     {
         $row = [];
 
@@ -69,15 +68,16 @@ final readonly class TableViewFactory
             }
         }
 
-        return $row;
+        return new RowView($row);
     }
 
     /**
-     * @param array<int, ResolvedColumn> $columns
+     * @param array<int, ResolvedColumn>          $columns
+     * @param array|callable(mixed, mixed): mixed $rowAttr
      *
-     * @return array<int, array<int, CellView>>
+     * @return array<int, RowView>
      */
-    private function createBodyRows(array $columns, iterable $iterable, CellContext $context): array
+    private function createBodyRows(array $columns, iterable $iterable, array|callable $rowAttr, CellContext $context): array
     {
         $rows = [];
 
@@ -92,9 +92,27 @@ final readonly class TableViewFactory
                 }
             }
 
-            $rows[] = $row;
+            $rows[] = new RowView($row, ['attr' => self::rowAttr($rowAttr, $item, $rowKey)]);
         }
 
         return $rows;
+    }
+
+    /**
+     * @param array|callable(mixed, mixed): mixed $rowAttr
+     */
+    private static function rowAttr(array|callable $rowAttr, mixed $item, mixed $rowKey): array
+    {
+        if (\is_array($rowAttr)) {
+            return $rowAttr;
+        }
+
+        $attr = $rowAttr($item, $rowKey);
+
+        if (!\is_array($attr)) {
+            throw new UnexpectedTypeException(\sprintf('The "row_attr" callable must return an array, "%s" returned for the row "%s".', \get_debug_type($attr), \is_scalar($rowKey) ? $rowKey : \get_debug_type($rowKey)));
+        }
+
+        return $attr;
     }
 }

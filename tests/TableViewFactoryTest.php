@@ -11,6 +11,7 @@ use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\CellException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
+use MichaelKaefer\Table\RowView;
 use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
@@ -183,7 +184,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         $view = $tableViewFactory->create($table, $rows);
 
         $this->assertSame([['a!', ['x!', 'y!']], ['b!', ['z!']]], \array_map(
-            static fn (array $row): array => [$row[0]->vars['value'], self::cellValues($row[1]->vars['value'])],
+            static fn (RowView $row): array => [$row[0]->vars['value'], self::cellValues($row[1]->vars['value'])],
             $view->vars['body'],
         ));
         $this->assertSame(1, $parentType->configured);
@@ -252,5 +253,57 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
                 }
             },
         ];
+    }
+
+    public function testRowAttrArrayIsAppliedToBodyRows(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['row_attr' => ['class' => 'row']])
+            ->add('[name]', TextType::class)
+            ->getTable();
+
+        $view = $this->tableViewFactory->create($table, [['name' => 'a'], ['name' => 'b']]);
+
+        $this->assertSame([['class' => 'row'], ['class' => 'row']], \array_map(static fn (RowView $row): array => $row->vars['attr'], $view->vars['body']));
+        $this->assertSame([], $view->vars['head'][0]->vars['attr']);
+    }
+
+    public function testRowAttrCallableReceivesRowAndKey(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, [
+            'row_attr' => static fn (array $row, string $key): array => ['data-key' => $key, 'data-name' => $row['name']],
+        ])
+            ->add('[name]', TextType::class)
+            ->getTable();
+
+        $view = $this->tableViewFactory->create($table, ['x' => ['name' => 'a'], 'y' => ['name' => 'b']]);
+
+        $this->assertSame(
+            [['data-key' => 'x', 'data-name' => 'a'], ['data-key' => 'y', 'data-name' => 'b']],
+            \array_map(static fn (RowView $row): array => $row->vars['attr'], $view->vars['body']),
+        );
+    }
+
+    public function testRowAttrCallableMustReturnArray(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['row_attr' => static fn (): string => 'foo'])
+            ->add('[name]', TextType::class)
+            ->getTable();
+
+        $this->expectException(UnexpectedTypeException::class);
+        $this->expectExceptionMessage('The "row_attr" callable must return an array, "string" returned for the row "0".');
+
+        $this->tableViewFactory->create($table, [['name' => 'a']]);
+    }
+
+    public function testRowAttrOfNestedTable(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[children]', TableColumnType::class, ['table_type' => TableType::class, 'table_options' => ['row_attr' => ['class' => 'nested']]])
+            ->getTable();
+
+        $view = $this->tableViewFactory->create($table, [['children' => [[]]]]);
+
+        $this->assertSame([], $view->vars['body'][0]->vars['attr']);
+        $this->assertSame(['class' => 'nested'], $view->vars['body'][0][0]->vars['value']->vars['body'][0]->vars['attr']);
     }
 }

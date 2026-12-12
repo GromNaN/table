@@ -17,6 +17,7 @@ final class TableType extends AbstractTableType
                 'head_attr' => [],
                 'body_attr' => [],
                 'foot_attr' => [],
+                'row_attr' => [],
                 'data_class' => null,
             ])
             ->setAllowedTypes('head', ['boolean'])
@@ -25,7 +26,9 @@ final class TableType extends AbstractTableType
             ->setAllowedTypes('head_attr', ['array'])
             ->setAllowedTypes('body_attr', ['array'])
             ->setAllowedTypes('foot_attr', ['array'])
+            ->setAllowedTypes('row_attr', ['array', 'callable'])
             ->setAllowedTypes('data_class', ['null', 'string'])
+            ->setInfo('row_attr', 'The HTML attributes of the body rows, or a callable(mixed $row, mixed $key): array returning them per row.')
             ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to derive labels.');
     }
 

@@ -31,7 +31,7 @@
 {%- endblock rows -%}
 
 {%- block row -%}
-    <tr>
+    <tr{% with { attr: row.vars.attr } %}{{ block('attributes') }}{% endwith %}>
         {{- block('cells') -}}
     </tr>
 {%- endblock row -%}
@@ -112,7 +112,7 @@
     {%- for attrname, attrvalue in attr -%}
         {%- if attrvalue is same as(true) -%}
             {{- ' ' ~ attrname }}="{{ attrname }}"
-        {%- elseif attrvalue is not same as(false) -%}
+        {%- elseif attrvalue is not same as(false) and attrvalue is not null -%}
             {{- ' ' ~ attrname }}="{{ attrvalue }}"
         {%- endif -%}
     {%- endfor -%}

@@ -10,9 +10,9 @@ final class TableView
      *     head_attr: array,
      *     body_attr: array,
      *     foot_attr: array,
-     *     head: array<int, array<int, CellView>>,
-     *     body: array<int, array<int, CellView>>,
-     *     foot: array<int, array<int, CellView>>,
+     *     head: array<int, RowView>,
+     *     body: array<int, RowView>,
+     *     foot: array<int, RowView>,
      * }
      */
     public array $vars = [

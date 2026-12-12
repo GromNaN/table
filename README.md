@@ -347,6 +347,26 @@ Finally add a Twig block named `link_cell` to your custom table theme:
 {%- endblock link_cell -%}
 ```
 
+## Row attributes
+
+The `row_attr` option sets the HTML attributes of the body rows. It is either an array, used for all rows, or a
+callable receiving the row and its key in the iterable:
+
+```php
+$this->tableFactory->create(BookTableType::class, [
+    'row_attr' => static fn (Book $book, int $key): array => [
+        'data-id' => $book->id,
+        'class' => $book->archived ? 'text-muted' : null,
+    ],
+]);
+```
+
+As in all `attr` options, attributes with the value `null` or `false` are not rendered and attributes with the
+value `true` are rendered as `name="name"`. The Markdown theme ignores the row attributes.
+
+In themes, every row of `head`, `body` and `foot` is a `RowView`: its attributes are in `row.vars.attr`, and it can
+be iterated like an array of its cells (`for cell in row`).
+
 ## Head and foot cells
 
 Head and foot cells are rendered with the blocks `{prefix}_head` and `{prefix}_foot` of their column type, just

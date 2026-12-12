@@ -367,6 +367,27 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable($expected, $table, []);
     }
 
+    public function testRowAttr(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, [
+            'head' => false,
+            'row_attr' => static fn (Person $person): array => ['data-name' => $person->name, 'class' => null, 'hidden' => 'foo' === $person->name],
+        ])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
+
+        $expected = <<<HTML
+            <table>
+                <tbody>
+                    <tr data-name="foo" hidden="hidden"><td>foo</td></tr>
+                    <tr data-name="&quot;bar&quot;"><td>&quot;bar&quot;</td></tr>
+                </tbody>
+            </table>
+            HTML;
+
+        $this->assertTable($expected, $table, [new Person(name: 'foo'), new Person(name: '"bar"')]);
+    }
+
     public function testLabelAttr(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class)
@@ -496,6 +517,16 @@ final class TwigRendererTest extends TableIntegrationTestCase
             ->getTable();
 
         $this->assertTable('<table class="foo table" id="bar"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
+    }
+
+    #[DataProvider('bootstrapThemes')]
+    public function testBootstrapThemeRendersRowAttr(string $theme): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'row_attr' => ['class' => 'row']])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
+
+        $this->assertTable('<table class="table"><tbody><tr class="row"><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
     }
 
     public static function bootstrapThemes(): \Generator

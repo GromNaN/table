@@ -204,6 +204,15 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $this->assertMarkdown('', $table, [new Person(name: 'foo')]);
     }
 
+    public function testRowAttrIsIgnored(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['row_attr' => ['class' => 'row']])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
+
+        $this->assertMarkdown("| Name |\n| --- |\n| foo |\n", $table, [new Person(name: 'foo')]);
+    }
+
     public function testCustomThemeUsingMarkdownTheme(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class)
