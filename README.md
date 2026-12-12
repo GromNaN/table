@@ -42,6 +42,7 @@ explicitly, for example `#[TableColumn(DateTimeType::class)]`. Available column 
 - [CollectionType](src/ColumnType/CollectionType.php) - Allows to combine multiple separate values in one column, for example multiple categories of a book
 - [ColumnType](src/ColumnType/ColumnType.php) - The base of all other types
 - [DateTimeType](src/ColumnType/DateTimeType.php)
+- [NumberType](src/ColumnType/NumberType.php)
 - [TableType](src/ColumnType/TableType.php) - Allows to render another table in a column
 - [TextType](src/ColumnType/TextType.php)
 
@@ -432,6 +433,32 @@ $builder->add('publishedAt', DateTimeType::class, [
 
 To format all dates of your app locale aware, set these options as defaults with a column type extension (see
 [Extending column types](#extending-column-types)).
+
+## Formatting numbers
+
+`NumberType` formats ints, floats and numeric strings, e.g. the strings of Doctrine `decimal` columns. By default
+it renders them locale neutral without grouping, e.g. `1234.5`. Without the `scale` option the decimals of the data
+are kept: a numeric string as given (`"12.50"` stays `12.50`), a float as far as it is precise (`0.1 + 0.2` is
+`0.3`). Numbers are converted to floats, so very large or very precise numeric strings lose precision.
+
+```php
+// "1.234.567,89"
+$builder->add('price', NumberType::class, [
+    'scale' => 2,
+    'rounding_mode' => \RoundingMode::HalfEven, // default: \RoundingMode::HalfAwayFromZero
+    'grouping' => true,
+    'decimal_separator' => ',',
+    'thousands_separator' => '.',
+]);
+```
+
+To use the separators of a locale, set `locale_aware` to `true` (requires the `intl` PHP extension). The `locale`
+option defaults to `\Locale::getDefault()`, which Symfony sets to the locale of the request:
+
+```php
+// de_DE: "1.234.567,89", en_US: "1,234,567.89"
+$builder->add('price', NumberType::class, ['scale' => 2, 'grouping' => true, 'locale_aware' => true]);
+```
 
 ## Empty cells
 
