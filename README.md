@@ -388,6 +388,30 @@ final class SortableExtension extends AbstractColumnTypeExtension
 
 Sorting the data itself is up to your app, as the component only gets an iterable.
 
+## Formatting dates
+
+`DateTimeType` formats dates with the PHP date format of the `format` option, which defaults to `Y-m-d H:i`
+(e.g. `2013-10-14 09:00`), as it is unambiguous in all locales. The `timezone` option converts the dates before:
+
+```php
+$builder->add('publishedAt', DateTimeType::class, ['format' => 'd.m.Y', 'timezone' => 'Europe/Vienna']);
+```
+
+To format dates locale aware, set `date_format` and/or `time_format` to an `\IntlDateFormatter` constant (requires
+the `intl` PHP extension). If only one of both is set, the other part is omitted. The `locale` option defaults to
+`\Locale::getDefault()`, which Symfony sets to the locale of the request:
+
+```php
+// de_AT: "14.10.2013, 09:00", en_GB: "14 Oct 2013, 09:00"
+$builder->add('publishedAt', DateTimeType::class, [
+    'date_format' => \IntlDateFormatter::MEDIUM,
+    'time_format' => \IntlDateFormatter::SHORT,
+]);
+```
+
+To format all dates of your app locale aware, set these options as defaults with a column type extension (see
+[Extending column types](#extending-column-types)).
+
 ## Empty cells
 
 If the data of a body cell is `null` (after the `data` and `transformer` options), the column type does not

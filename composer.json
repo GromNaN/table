@@ -18,6 +18,7 @@
         "psr/container": "^2.0"
     },
     "suggest": {
+        "ext-intl": "To format dates locale aware with the date_format and time_format options of DateTimeType",
         "twig/twig": "^3.31",
         "symfony/dependency-injection": "^8.1",
         "symfony/translation-contracts": "^3.6"
