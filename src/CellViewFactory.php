@@ -14,11 +14,6 @@ final readonly class CellViewFactory
     {
     }
 
-    public function create(string|int $name, string $columnType, mixed $value, array $options, CellContext $context): CellView
-    {
-        return $this->createCell($this->resolveColumn($name, $columnType, $options), $value, $context);
-    }
-
     /**
      * Resolves the options of a column once, so that the cells of all rows can
      * be built with createCell() without resolving them again.

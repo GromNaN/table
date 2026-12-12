@@ -90,6 +90,14 @@ final class AsTableTypePassTest extends TestCase
         $this->process(Person::class);
     }
 
+    public function testClassNotFound(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Could not load the class of the service "App\\NotExisting".');
+
+        $this->process('App\\NotExisting');
+    }
+
     public function testAttributeColumnWithoutName(): void
     {
         $this->expectException(InvalidArgumentException::class);
