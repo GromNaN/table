@@ -30,6 +30,9 @@ final class ResolvedTableType
         return $this->parents;
     }
 
+    /**
+     * @return array<TableTypeExtensionInterface>
+     */
     public function getExtensions(): array
     {
         return $this->extensions;

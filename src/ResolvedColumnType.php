@@ -74,6 +74,9 @@ final class ResolvedColumnType
         return $this->optionsResolver;
     }
 
+    /**
+     * @return array<ColumnTypeExtensionInterface>
+     */
     public function getExtensions(): array
     {
         return $this->extensions;
