@@ -53,7 +53,7 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
 
     public function testOptionsPassedToTypeOverrideExtensionDefaults(): void
     {
-        $this->assertSame('active', $this->createCellView(BooleanType::class, true, ['value' => 'active'])->vars['value']);
+        $this->assertSame('active', $this->createCellView(BooleanType::class, true, ['true_value' => 'active'])->vars['value']);
     }
 
     public function testTransformDataRunsAfterType(): void

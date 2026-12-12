@@ -11,10 +11,10 @@ final class BooleanType extends AbstractColumnType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'value' => 'y',
+            'true_value' => 'y',
             'false_value' => 'n',
         ])
-            ->setAllowedTypes('value', 'string')
+            ->setAllowedTypes('true_value', 'string')
             ->setAllowedTypes('false_value', 'string');
     }
 
@@ -25,6 +25,6 @@ final class BooleanType extends AbstractColumnType
 
     public function transformData(mixed $data, array $options, CellContext $context): string
     {
-        return $data ? $options['value'] : $options['false_value'];
+        return $data ? $options['true_value'] : $options['false_value'];
     }
 }

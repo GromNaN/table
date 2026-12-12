@@ -16,7 +16,7 @@ final class BooleanTypeExtension extends AbstractColumnTypeExtension
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'value' => 'Yes',
+            'true_value' => 'Yes',
             'false_value' => 'No',
         ]);
     }

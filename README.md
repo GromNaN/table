@@ -444,7 +444,7 @@ final class BooleanExtension extends AbstractColumnTypeExtension
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['value' => 'Jap', 'false_value' => 'Nope']);
+        $resolver->setDefaults(['true_value' => 'Jap', 'false_value' => 'Nope']);
     }
 }
 ```

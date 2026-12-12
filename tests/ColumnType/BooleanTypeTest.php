@@ -40,9 +40,9 @@ final class BooleanTypeTest extends BaseColumnTypeTestCase
         yield [null, 'n'];
     }
 
-    public function testValue(): void
+    public function testTrueValue(): void
     {
-        $view = $this->createCellView(self::TESTED_TYPE, true, ['value' => 'active']);
+        $view = $this->createCellView(self::TESTED_TYPE, true, ['true_value' => 'active']);
 
         $this->assertSame('active', $view->vars['value']);
     }
@@ -54,11 +54,11 @@ final class BooleanTypeTest extends BaseColumnTypeTestCase
         $this->assertSame('inactive', $view->vars['value']);
     }
 
-    public function testValueMustBeString(): void
+    public function testTrueValueMustBeString(): void
     {
         $this->expectException(InvalidOptionsException::class);
 
-        $this->createCellView(self::TESTED_TYPE, true, ['value' => 1]);
+        $this->createCellView(self::TESTED_TYPE, true, ['true_value' => 1]);
     }
 
     public function testFalseValueMustBeString(): void
