@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests\ColumnType;
 
 use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
 
 final class DateTimeTypeTest extends BaseColumnTypeTestCase
@@ -49,7 +50,7 @@ final class DateTimeTypeTest extends BaseColumnTypeTestCase
 
     public function testInvalidData(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(UnexpectedTypeException::class);
         $this->expectExceptionMessageIs('Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".');
 
         $this->createCellView(self::TESTED_TYPE, 'foo');

@@ -7,7 +7,7 @@ namespace MichaelKaefer\Table\Exception;
  * it belongs to. The original error is available via getPrevious(). Errors in
  * nested tables are wrapped again, so the message shows the whole path.
  */
-final class CellException extends \RuntimeException
+final class CellException extends \RuntimeException implements ExceptionInterface
 {
     /**
      * @param string|int|null $row The key of the row in the iterable, null for head and foot cells

@@ -2,6 +2,8 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\ColumnNotFoundException;
+
 final class TableBuilder
 {
     private TableConfig $table;
@@ -27,7 +29,7 @@ final class TableBuilder
     }
 
     /**
-     * @throws \InvalidArgumentException If the column does not exist
+     * @throws ColumnNotFoundException If the column does not exist
      */
     public function get(string $name): ColumnConfig
     {

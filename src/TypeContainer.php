@@ -2,8 +2,8 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\TypeNotFoundException;
 use Psr\Container\ContainerInterface;
-use Psr\Container\NotFoundExceptionInterface;
 
 /**
  * A simple in-memory container holding already instantiated types.
@@ -22,7 +22,7 @@ final readonly class TypeContainer implements ContainerInterface
     public function get(string $id): object
     {
         if (!isset($this->types[$id])) {
-            throw new class(\sprintf('Type "%s" not found.', $id)) extends \InvalidArgumentException implements NotFoundExceptionInterface {};
+            throw new TypeNotFoundException(\sprintf('Type "%s" not found.', $id));
         }
 
         return $this->types[$id];

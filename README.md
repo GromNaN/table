@@ -460,6 +460,13 @@ final class MoneyType extends AbstractColumnType
 }
 ```
 
+## Exceptions
+
+All exceptions thrown by this package implement `MichaelKaefer\Table\Exception\ExceptionInterface`. Errors while
+building a cell (including errors of your own column types, transformers and getters) are wrapped in a
+`CellException` that names the column and the row. The original error is available via `getPrevious()`.
+Invalid options throw the exceptions of the OptionsResolver component.
+
 ## Testing
 
     composer update

@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\CellContext;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class DateTimeType extends AbstractColumnType
@@ -28,7 +29,7 @@ final class DateTimeType extends AbstractColumnType
         }
 
         if (!$data instanceof \DateTimeInterface) {
-            throw new \InvalidArgumentException(\sprintf('Could not build cell view for value of type "%s". Expected value of type "%s".', \get_debug_type($data), \DateTimeInterface::class));
+            throw new UnexpectedTypeException(\sprintf('Could not build cell view for value of type "%s". Expected value of type "%s".', \get_debug_type($data), \DateTimeInterface::class));
         }
 
         return $data->format($options['format']);

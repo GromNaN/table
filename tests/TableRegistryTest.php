@@ -9,6 +9,9 @@ use MichaelKaefer\Table\AbstractTableTypeExtension;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\ColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\CircularReferenceException;
+use MichaelKaefer\Table\Exception\TypeNotFoundException;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\TableRegistry;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\BooleanTypeExtension;
@@ -46,7 +49,7 @@ final class TableRegistryTest extends TestCase
 
     public function testUnknownColumnType(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(TypeNotFoundException::class);
         $this->expectExceptionMessageIs('Column type "Foo" could not be found');
 
         $this->createRegistry()->getColumnType('Foo');
@@ -54,7 +57,7 @@ final class TableRegistryTest extends TestCase
 
     public function testClassNotImplementingColumnTypeInterface(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(TypeNotFoundException::class);
         $this->expectExceptionMessageIs('Column type "stdClass" could not be found');
 
         $this->createRegistry()->getColumnType(\stdClass::class);
@@ -62,7 +65,7 @@ final class TableRegistryTest extends TestCase
 
     public function testRegisteredColumnTypeMustImplementInterface(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(UnexpectedTypeException::class);
         $this->expectExceptionMessageIs('Column type "foo" must implement "MichaelKaefer\Table\ColumnTypeInterface", got "stdClass".');
 
         $this->createRegistry(columnTypes: ['foo' => new \stdClass()])->getColumnType('foo');
@@ -70,7 +73,7 @@ final class TableRegistryTest extends TestCase
 
     public function testCircularColumnType(): void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(CircularReferenceException::class);
         $this->expectExceptionMessageIs('Circular reference detected for column type "a > b > a".');
 
         $this->createRegistry(columnTypes: [
@@ -132,7 +135,7 @@ final class TableRegistryTest extends TestCase
 
     public function testUnknownTableType(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(TypeNotFoundException::class);
         $this->expectExceptionMessageIs('Table type "Foo" could not be found');
 
         $this->createRegistry()->getTableType('Foo');
@@ -140,7 +143,7 @@ final class TableRegistryTest extends TestCase
 
     public function testCircularTableType(): void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(CircularReferenceException::class);
         $this->expectExceptionMessageIs('Circular reference detected for table type "a > b > a".');
 
         $this->createRegistry(tableTypes: [

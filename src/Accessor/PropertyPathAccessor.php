@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Accessor;
 
 use MichaelKaefer\Table\AccessorInterface;
+use MichaelKaefer\Table\Exception\InvalidArgumentException;
 use Symfony\Component\PropertyAccess\Exception\AccessException as PropertyAccessException;
 use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
@@ -29,7 +30,7 @@ final readonly class PropertyPathAccessor implements AccessorInterface
     public function getValue(object|array $objectOrArray, ?PropertyPathInterface $propertyPath, ?callable $getter): mixed
     {
         if (null === $propertyPath) {
-            throw new \InvalidArgumentException('Unable to read from the given data as no property path is defined.');
+            throw new InvalidArgumentException('Unable to read from the given data as no property path is defined.');
         }
 
         try {

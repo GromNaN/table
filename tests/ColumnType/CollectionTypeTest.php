@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Tests\ColumnType;
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
@@ -153,7 +154,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
 
     public function testNotIterable(): void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(UnexpectedTypeException::class);
         $this->expectExceptionMessageIs('The given value is not iterable. Value is of type string.');
 
         $this->createCellView(self::TESTED_TYPE, 'foo');

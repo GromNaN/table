@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Tests;
 use MichaelKaefer\Table\ColumnConfig;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\ColumnNotFoundException;
 use MichaelKaefer\Table\TableBuilder;
 use PHPUnit\Framework\TestCase;
 
@@ -50,7 +51,7 @@ final class TableBuilderTest extends TestCase
 
     public function testGetThrowsForUnknownColumn(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(ColumnNotFoundException::class);
         $this->expectExceptionMessageIs('The column "name" does not exist.');
 
         new TableBuilder([])->get('name');

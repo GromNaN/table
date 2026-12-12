@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests\Accessor;
 
 use MichaelKaefer\Table\Accessor\CallbackAccessor;
+use MichaelKaefer\Table\Exception\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyPath;
 
@@ -23,7 +24,7 @@ final class CallbackAccessorTest extends TestCase
 
     public function testGetValueWithoutGetter(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessageIs('Unable to read from the given data as no getter is defined.');
 
         new CallbackAccessor()->getValue([], null, null);

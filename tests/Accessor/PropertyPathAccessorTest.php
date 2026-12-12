@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests\Accessor;
 
 use MichaelKaefer\Table\Accessor\PropertyPathAccessor;
+use MichaelKaefer\Table\Exception\InvalidArgumentException;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountryCategory;
@@ -83,7 +84,7 @@ final class PropertyPathAccessorTest extends TestCase
 
     public function testGetValueWithoutPropertyPath(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessageIs('Unable to read from the given data as no property path is defined.');
 
         new PropertyPathAccessor()->getValue(['foo' => 'bar'], null, null);

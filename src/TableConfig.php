@@ -2,6 +2,8 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\ColumnNotFoundException;
+
 final class TableConfig
 {
     /**
@@ -31,12 +33,12 @@ final class TableConfig
     }
 
     /**
-     * @throws \InvalidArgumentException If the column does not exist
+     * @throws ColumnNotFoundException If the column does not exist
      */
     public function get(string $name): ColumnConfig
     {
         if (!isset($this->columns[$name])) {
-            throw new \InvalidArgumentException(\sprintf('The column "%s" does not exist.', $name));
+            throw new ColumnNotFoundException(\sprintf('The column "%s" does not exist.', $name));
         }
 
         return $this->columns[$name];

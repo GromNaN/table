@@ -10,6 +10,7 @@ use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\CellException;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
@@ -34,7 +35,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
             $this->assertSame('[date]', $e->column);
             $this->assertSame(DateTimeType::class, $e->columnType);
             $this->assertSame(1, $e->row);
-            $this->assertInstanceOf(\InvalidArgumentException::class, $e->getPrevious());
+            $this->assertInstanceOf(UnexpectedTypeException::class, $e->getPrevious());
             $this->assertSame(\sprintf('Could not build the cell of column "[date]" (%s) in row "1": Could not build cell view for value of type "string". Expected value of type "DateTimeInterface".', DateTimeType::class), $e->getMessage());
         }
     }

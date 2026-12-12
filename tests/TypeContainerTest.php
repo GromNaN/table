@@ -3,6 +3,7 @@
 namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\TypeNotFoundException;
 use MichaelKaefer\Table\TypeContainer;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\NotFoundExceptionInterface;
@@ -28,5 +29,12 @@ final class TypeContainerTest extends TestCase
         $this->expectExceptionMessageIs('Type "foo" not found.');
 
         $container->get('foo');
+    }
+
+    public function testNotFoundIsTypeNotFoundException(): void
+    {
+        $this->expectException(TypeNotFoundException::class);
+
+        new TypeContainer()->get('foo');
     }
 }

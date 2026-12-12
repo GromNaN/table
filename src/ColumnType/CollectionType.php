@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\CellContext;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class CollectionType extends AbstractColumnType
@@ -22,7 +23,7 @@ final class CollectionType extends AbstractColumnType
     public function transformData(mixed $data, array $options, CellContext $context): array
     {
         if (!\is_iterable($data)) {
-            throw new \LogicException(\sprintf('The given value is not iterable. Value is of type %s.', \get_debug_type($data)));
+            throw new UnexpectedTypeException(\sprintf('The given value is not iterable. Value is of type %s.', \get_debug_type($data)));
         }
 
         // The options of the entries are resolved once for all entries. Entries

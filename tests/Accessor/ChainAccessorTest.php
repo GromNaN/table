@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Tests\Accessor;
 use MichaelKaefer\Table\Accessor\CallbackAccessor;
 use MichaelKaefer\Table\Accessor\ChainAccessor;
 use MichaelKaefer\Table\Accessor\PropertyPathAccessor;
+use MichaelKaefer\Table\Exception\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyPath;
 
@@ -30,7 +31,7 @@ final class ChainAccessorTest extends TestCase
 
     public function testNoReadableAccessor(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessageIs('Unable to read from the given data as no accessor in the chain is able to read the data.');
 
         new ChainAccessor([new CallbackAccessor()])->getValue(['foo' => 'bar'], new PropertyPath('[foo]'), null);

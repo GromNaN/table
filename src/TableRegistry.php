@@ -2,6 +2,9 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\CircularReferenceException;
+use MichaelKaefer\Table\Exception\TypeNotFoundException;
+use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use Psr\Container\ContainerInterface;
 
 final class TableRegistry
@@ -24,7 +27,7 @@ final class TableRegistry
     {
         if (isset($checked[$class])) {
             $types = \implode(' > ', [...\array_keys($checked), $class]);
-            throw new \LogicException(\sprintf('Circular reference detected for table type "%s".', $types));
+            throw new CircularReferenceException(\sprintf('Circular reference detected for table type "%s".', $types));
         }
 
         if (isset($this->resolvedTableTypes[$class])) {
@@ -62,7 +65,7 @@ final class TableRegistry
     {
         if (isset($checked[$class])) {
             $types = \implode(' > ', \array_merge(\array_keys($checked), [$class]));
-            throw new \LogicException(\sprintf('Circular reference detected for column type "%s".', $types));
+            throw new CircularReferenceException(\sprintf('Circular reference detected for column type "%s".', $types));
         }
 
         if (isset($this->resolvedColumnTypes[$class])) {
@@ -109,7 +112,7 @@ final class TableRegistry
             $type = $types->get($class);
 
             if (!$type instanceof $interface) {
-                throw new \InvalidArgumentException(\sprintf('%s type "%s" must implement "%s", got "%s".', $kind, $class, $interface, \get_debug_type($type)));
+                throw new UnexpectedTypeException(\sprintf('%s type "%s" must implement "%s", got "%s".', $kind, $class, $interface, \get_debug_type($type)));
             }
 
             return $type;
@@ -119,6 +122,6 @@ final class TableRegistry
             return new $class();
         }
 
-        throw new \InvalidArgumentException(\sprintf('%s type "%s" could not be found', $kind, $class));
+        throw new TypeNotFoundException(\sprintf('%s type "%s" could not be found', $kind, $class));
     }
 }
