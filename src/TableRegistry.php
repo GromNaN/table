@@ -8,6 +8,9 @@ use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\Guesser\ColumnTypeGuesserChain;
 use Psr\Container\ContainerInterface;
 
+/**
+ * @internal
+ */
 final class TableRegistry
 {
     /**

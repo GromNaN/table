@@ -8,6 +8,9 @@ use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @internal
+ */
 final readonly class CellViewFactory
 {
     public function __construct(private AccessorInterface $accessor, private TableRegistry $tableRegistry, private ?TranslatorInterface $translator = null)

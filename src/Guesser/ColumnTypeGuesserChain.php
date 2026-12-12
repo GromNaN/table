@@ -6,6 +6,9 @@ use MichaelKaefer\Table\ColumnTypeGuesserInterface;
 use MichaelKaefer\Table\Guess\Guess;
 use MichaelKaefer\Table\Guess\TypeGuess;
 
+/**
+ * @internal
+ */
 final readonly class ColumnTypeGuesserChain implements ColumnTypeGuesserInterface
 {
     /**

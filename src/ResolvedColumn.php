@@ -7,6 +7,8 @@ use Symfony\Component\PropertyAccess\PropertyPathInterface;
 /**
  * A column whose options are resolved, so that it can be used to build the
  * cells of all rows without resolving the options again for every cell.
+ *
+ * @internal
  */
 final readonly class ResolvedColumn
 {

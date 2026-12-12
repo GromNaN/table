@@ -2,6 +2,9 @@
 
 namespace MichaelKaefer\Table;
 
+/**
+ * @internal
+ */
 final class ResolvedTableType
 {
     /**

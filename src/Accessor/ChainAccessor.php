@@ -6,6 +6,9 @@ use MichaelKaefer\Table\AccessorInterface;
 use MichaelKaefer\Table\Exception\InvalidArgumentException;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
 
+/**
+ * @internal
+ */
 final readonly class ChainAccessor implements AccessorInterface
 {
     /**

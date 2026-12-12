@@ -4,6 +4,9 @@ namespace MichaelKaefer\Table;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * @internal
+ */
 final readonly class TableBuilderFactory
 {
     public function __construct(private TableRegistry $tableRegistry)
