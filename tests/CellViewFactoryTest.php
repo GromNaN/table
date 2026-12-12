@@ -5,11 +5,13 @@ namespace MichaelKaefer\Table\Tests;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\Exception\LogicException;
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountryCategory;
 use MichaelKaefer\Table\Tests\Fixture\PersonWithoutDefaults;
+use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CellViewFactoryTest extends ColumnTypeTestCase
@@ -94,5 +96,13 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
         ]);
 
         $this->assertSame('foo!', $view->vars['value']);
+    }
+
+    public function testTranslatableLabelWithoutTranslator(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The label of the column "name" is translatable, but no translator is configured.');
+
+        $this->createHeadCellView(TextType::class, 'name', ['label' => new TranslatableLabel('label.name')]);
     }
 }

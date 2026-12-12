@@ -2,12 +2,15 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\Exception\LogicException;
 use Symfony\Component\PropertyAccess\PropertyPath;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class CellViewFactory
 {
-    public function __construct(private AccessorInterface $accessor, private TableRegistry $tableRegistry)
+    public function __construct(private AccessorInterface $accessor, private TableRegistry $tableRegistry, private ?TranslatorInterface $translator = null)
     {
     }
 
@@ -69,12 +72,27 @@ final readonly class CellViewFactory
     public function createHeadOrFootCell(ResolvedColumn $column): CellView
     {
         return new CellView([
-            'value' => $column->options['label'] ?? $column->name,
+            'value' => $this->label($column),
             'head' => true,
             'attr' => $column->options['label_attr'],
             'priority' => $column->options['priority'],
             'block_prefixes' => ['text'],
         ]);
+    }
+
+    private function label(ResolvedColumn $column): string|int|null
+    {
+        $label = $column->options['label'] ?? $column->name;
+
+        if (!$label instanceof TranslatableInterface) {
+            return $label;
+        }
+
+        if (null === $this->translator) {
+            throw new LogicException(\sprintf('The label of the column "%s" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', $column->name, self::class, TableFactoryBuilder::class));
+        }
+
+        return $label->trans($this->translator);
     }
 
     private function propertyPath(string|int|null $name, array $options): ?PropertyPathInterface

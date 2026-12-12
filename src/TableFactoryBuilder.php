@@ -6,6 +6,7 @@ use MichaelKaefer\Table\Accessor\CallbackAccessor;
 use MichaelKaefer\Table\Accessor\ChainAccessor;
 use MichaelKaefer\Table\Accessor\PropertyPathAccessor;
 use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class TableFactoryBuilder
 {
@@ -31,16 +32,14 @@ final class TableFactoryBuilder
 
     private ?AccessorInterface $accessor = null;
 
+    private ?TranslatorInterface $translator = null;
+
     private ?TableRegistry $tableRegistry = null;
 
     private ?TableFactory $tableFactory = null;
 
     private ?TableViewFactory $tableViewFactory = null;
 
-    /**
-     * Registers a table type instance. It is identified by its class unless
-     * a name is given (for example the data class of a DataClassType).
-     */
     public function addTableType(TableTypeInterface $type, ?string $name = null): self
     {
         $this->tableTypes[$name ?? $type::class] = $type;
@@ -48,9 +47,6 @@ final class TableFactoryBuilder
         return $this->reset();
     }
 
-    /**
-     * @param array<int|string, TableTypeInterface> $types String keys are used as names
-     */
     public function addTableTypes(array $types): self
     {
         foreach ($types as $name => $type) {
@@ -124,6 +120,13 @@ final class TableFactoryBuilder
         return $this->reset();
     }
 
+    public function setTranslator(?TranslatorInterface $translator): self
+    {
+        $this->translator = $translator;
+
+        return $this->reset();
+    }
+
     public function getTableFactory(): TableFactory
     {
         return $this->tableFactory ??= new TableFactory(new TableBuilderFactory($this->getTableRegistry()));
@@ -132,7 +135,7 @@ final class TableFactoryBuilder
     public function getTableViewFactory(): TableViewFactory
     {
         return $this->tableViewFactory ??= new TableViewFactory(
-            new CellViewFactory($this->accessor ?? self::createDefaultAccessor(), $this->getTableRegistry()),
+            new CellViewFactory($this->accessor ?? self::createDefaultAccessor(), $this->getTableRegistry(), $this->translator),
             $this->getTableFactory(),
         );
     }

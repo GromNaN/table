@@ -460,6 +460,25 @@ final class MoneyType extends AbstractColumnType
 }
 ```
 
+## Translating labels
+
+Labels implementing `TranslatableInterface` (e.g. `TranslatableMessage` or `t()`) are translated when the
+`TableView` is created, so every renderer and theme gets a string:
+
+```php
+use function Symfony\Component\Translation\t;
+
+$builder->add('title', TextType::class, ['label' => t('book.title', domain: 'tables')]);
+```
+
+The bundle uses the translator of your app automatically. Without the bundle pass a translator to the builder:
+
+```php
+$builder = Tables::createTableFactoryBuilder()->setTranslator($translator);
+```
+
+Plain string labels are not translated.
+
 ## Exceptions
 
 All exceptions thrown by this package implement `MichaelKaefer\Table\Exception\ExceptionInterface`. Errors while

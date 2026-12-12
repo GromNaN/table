@@ -3,10 +3,11 @@
 namespace MichaelKaefer\Table\Tests;
 
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
+use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
+use MichaelKaefer\Table\Tests\Fixture\Translator;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\PropertyAccess\PropertyPath;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -21,6 +22,11 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
     protected function getTestOptions(): array
     {
         return [];
+    }
+
+    protected function getTranslator(): TranslatorInterface
+    {
+        return new Translator();
     }
 
     public function testNameIsDefaultLabel(): void
@@ -62,16 +68,9 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
 
     public function testTranslatableLabel(): void
     {
-        $label = new class implements TranslatableInterface {
-            public function trans(TranslatorInterface $translator, ?string $locale = null): string
-            {
-                return 'Label';
-            }
-        };
+        $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['label' => new TranslatableLabel('label.name', 'tables')] + $this->getTestOptions());
 
-        $view = $this->createHeadCellView(static::TESTED_TYPE, 'name', ['label' => $label] + $this->getTestOptions());
-
-        $this->assertSame($label, $view->vars['value']);
+        $this->assertSame('label.name (tables, en)', $view->vars['value']);
     }
 
     public function testUndefinedOption(): void

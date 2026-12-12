@@ -12,6 +12,7 @@ use MichaelKaefer\Table\TableTypeInterface;
 use MichaelKaefer\Table\TableView;
 use MichaelKaefer\Table\TableViewFactory;
 use PHPUnit\Framework\TestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class TableIntegrationTestCase extends TestCase
 {
@@ -25,14 +26,15 @@ abstract class TableIntegrationTestCase extends TestCase
             ->addTableTypes($this->getTableTypes())
             ->addTableTypeExtensions($this->getTableTypeExtensions())
             ->addColumnTypes($this->getColumnTypes())
-            ->addColumnTypeExtensions($this->getColumnTypeExtensions());
+            ->addColumnTypeExtensions($this->getColumnTypeExtensions())
+            ->setTranslator($this->getTranslator());
 
         $this->tableFactory = $builder->getTableFactory();
         $this->tableViewFactory = $builder->getTableViewFactory();
     }
 
     /**
-     * @return array<int|string, TableTypeInterface> String keys are used as names
+     * @return array<int|string, TableTypeInterface>
      */
     protected function getTableTypes(): array
     {
@@ -61,6 +63,11 @@ abstract class TableIntegrationTestCase extends TestCase
     protected function getColumnTypeExtensions(): array
     {
         return [];
+    }
+
+    protected function getTranslator(): ?TranslatorInterface
+    {
+        return null;
     }
 
     protected function createTableView(string $tableType, iterable $iterable, array $options = []): TableView

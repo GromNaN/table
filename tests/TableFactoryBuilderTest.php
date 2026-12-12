@@ -9,9 +9,12 @@ use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\DataClassType;
+use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\BooleanTypeExtension;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\TableType\PersonTableType;
+use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
+use MichaelKaefer\Table\Tests\Fixture\Translator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
 
@@ -105,5 +108,19 @@ final class TableFactoryBuilderTest extends TestCase
         $view = $builder->getTableViewFactory()->create($builder->getTableFactory()->create(PersonTableType::class), [new Person(1)]);
 
         $this->assertSame('custom', $view->vars['body'][0][0]->vars['value']);
+    }
+
+    public function testTranslator(): void
+    {
+        $builder = Tables::createTableFactoryBuilder()->setTranslator(new Translator());
+
+        $table = $builder->getTableFactory()->createBuilder(TableType::class, ['foot' => true])
+            ->add('name', TextType::class, ['label' => new TranslatableLabel('label.name')])
+            ->getTable();
+
+        $view = $builder->getTableViewFactory()->create($table, []);
+
+        $this->assertSame('label.name (messages, en)', $view->vars['head'][0][0]->vars['value']);
+        $this->assertSame('label.name (messages, en)', $view->vars['foot'][0][0]->vars['value']);
     }
 }
