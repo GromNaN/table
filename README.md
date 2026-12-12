@@ -370,6 +370,20 @@ final class CreationDateExtension extends AbstractTableTypeExtension
 }
 ```
 
+Extensions and child types can also change or remove the columns added before them. Adding a column with an
+existing name replaces it at its position:
+
+```php
+public function buildTable(TableBuilder $builder, array $options): void
+{
+    $builder->remove('id');
+
+    if ($builder->has('title')) {
+        $builder->add('title', TextType::class, ['label' => 'Book title'] + $builder->get('title')->options);
+    }
+}
+```
+
 ## Extending column types
 
 Column types can be changed application wide by using column type extensions:

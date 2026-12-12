@@ -28,17 +28,17 @@ final class DataClassTypeTest extends TableIntegrationTestCase
     {
         $table = $this->tableFactory->create(Page::class);
 
-        $this->assertSame(['id', 'name', 'pageCategories'], \array_map(static fn (ColumnConfig $column): string => $column->name, $table->columns));
-        $this->assertSame([TextType::class, TextType::class, CollectionType::class], \array_map(static fn (ColumnConfig $column): string => $column->type, $table->columns));
-        $this->assertSame('Name', $table->columns[1]->options['label']);
+        $this->assertSame(['id', 'name', 'pageCategories'], \array_keys($table->columns));
+        $this->assertSame([TextType::class, TextType::class, CollectionType::class], \array_values(\array_map(static fn (ColumnConfig $column): string => $column->type, $table->columns)));
+        $this->assertSame('Name', $table->columns['name']->options['label']);
     }
 
     public function testDataClassIsPassedToColumns(): void
     {
         $table = $this->tableFactory->create(Page::class);
 
-        $this->assertSame(Page::class, $table->columns[0]->options['data_class']);
-        $this->assertSame(Book::class, $table->columns[2]->options['data_class']);
+        $this->assertSame(Page::class, $table->columns['id']->options['data_class']);
+        $this->assertSame(Book::class, $table->columns['pageCategories']->options['data_class']);
     }
 
     public function testDataClassOption(): void

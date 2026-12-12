@@ -29,7 +29,7 @@ final readonly class TableViewFactory
      * Resolves the options of every column once and sorts the columns by
      * priority, as both are the same for all rows.
      *
-     * @param array<int, ColumnConfig> $columns
+     * @param array<string, ColumnConfig> $columns
      *
      * @return array<int, ResolvedColumn>
      */

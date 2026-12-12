@@ -15,9 +15,27 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class TableTypeExtensionTest extends TableIntegrationTestCase
 {
+    protected function getTableTypes(): array
+    {
+        return ['changed_person' => new PersonTableType()];
+    }
+
     protected function getTableTypeExtensions(): array
     {
         return [
+            new class extends AbstractTableTypeExtension {
+                public function getExtendedTypes(): iterable
+                {
+                    yield 'changed_person';
+                }
+
+                public function buildTable(TableBuilder $builder, array $options): void
+                {
+                    $builder
+                        ->remove('id')
+                        ->add('name', TextType::class, ['label' => 'Full name'] + $builder->get('name')->options);
+                }
+            },
             new class extends AbstractTableTypeExtension {
                 public function getExtendedTypes(): iterable
                 {
@@ -64,6 +82,14 @@ final class TableTypeExtensionTest extends TableIntegrationTestCase
         $view = $this->createTableView(EventRegistrationsTableType::class, []);
 
         $this->assertSame([['from_parent_extension', 'id', 'name']], self::rowValues($view->vars['head']));
+    }
+
+    public function testRemoveAndReplaceColumnsOfType(): void
+    {
+        $view = $this->createTableView('changed_person', [new Person(1, 'Person 1')]);
+
+        $this->assertSame([['from_parent_extension', 'Full name']], self::rowValues($view->vars['head']));
+        $this->assertSame([['x', 'Person 1']], self::rowValues($view->vars['body']));
     }
 
     public function testConfigureOptionsOfParentTypeExtension(): void
