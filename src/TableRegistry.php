@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table;
 use MichaelKaefer\Table\Exception\CircularReferenceException;
 use MichaelKaefer\Table\Exception\TypeNotFoundException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
+use MichaelKaefer\Table\Guesser\ColumnTypeGuesserChain;
 use Psr\Container\ContainerInterface;
 
 final class TableRegistry
@@ -19,8 +20,24 @@ final class TableRegistry
      */
     private array $resolvedColumnTypes = [];
 
-    public function __construct(private readonly ContainerInterface $tableTypes, private readonly iterable $tableTypeExtensions, private readonly ContainerInterface $columnTypes, private readonly iterable $columnTypeExtensions)
+    private ColumnTypeGuesserInterface|false|null $columnTypeGuesser = null;
+
+    /**
+     * @param iterable<ColumnTypeGuesserInterface> $columnTypeGuessers
+     */
+    public function __construct(private readonly ContainerInterface $tableTypes, private readonly iterable $tableTypeExtensions, private readonly ContainerInterface $columnTypes, private readonly iterable $columnTypeExtensions, private readonly iterable $columnTypeGuessers = [])
     {
+    }
+
+    public function getColumnTypeGuesser(): ?ColumnTypeGuesserInterface
+    {
+        if (null === $this->columnTypeGuesser) {
+            $guessers = [...$this->columnTypeGuessers];
+
+            $this->columnTypeGuesser = $guessers ? new ColumnTypeGuesserChain($guessers) : false;
+        }
+
+        return $this->columnTypeGuesser ?: null;
     }
 
     public function getTableType(string $class, array $checked = []): ResolvedTableType

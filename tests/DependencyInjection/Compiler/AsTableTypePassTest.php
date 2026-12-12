@@ -5,7 +5,6 @@ namespace MichaelKaefer\Table\Tests\DependencyInjection\Compiler;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
-use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\DependencyInjection\Compiler\AsTableTypePass;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\DataClassType;
@@ -31,8 +30,8 @@ final class AsTableTypePassTest extends TestCase
         $this->assertSame([
             Page::class,
             [
-                'id' => [TextType::class, ['property_path' => 'id']],
-                'name' => [TextType::class, ['property_path' => 'name']],
+                'id' => [null, ['property_path' => 'id']],
+                'name' => [null, ['property_path' => 'name']],
                 'pageCategories' => [CollectionType::class, ['property_path' => 'pageCategories']],
             ],
             [],
@@ -51,9 +50,9 @@ final class AsTableTypePassTest extends TestCase
         $this->assertSame(Article::class, $class);
         $this->assertSame(['attr' => ['class' => 'articles']], $options);
         $this->assertSame([
-            'title_upper' => [TextType::class, ['getter' => [Article::class, 'upperTitle'], 'property_path' => false]],
+            'title_upper' => [null, ['getter' => [Article::class, 'upperTitle'], 'property_path' => false]],
             'published' => [BooleanType::class, []],
-            'title' => [TextType::class, ['property_path' => 'title', 'label' => 'Title']],
+            'title' => [null, ['property_path' => 'title', 'label' => 'Title']],
             'created' => [DateTimeType::class, ['property_path' => 'createdAt', 'format' => 'Y-m-d']],
         ], $columns);
     }

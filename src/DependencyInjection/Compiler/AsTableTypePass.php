@@ -4,7 +4,6 @@ namespace MichaelKaefer\Table\DependencyInjection\Compiler;
 
 use MichaelKaefer\Table\Attribute\AsTableType;
 use MichaelKaefer\Table\Attribute\TableColumn;
-use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\TableType\DataClassType;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -38,7 +37,7 @@ final class AsTableTypePass implements CompilerPassInterface
                 }
 
                 $columns[$column->name] = [
-                    $column->type ?? TextType::class,
+                    $column->type,
                     $column->options,
                 ];
             }
@@ -58,7 +57,7 @@ final class AsTableTypePass implements CompilerPassInterface
                 $columnOptions = ['property_path' => $property->getName()] + $tableColumn->options;
 
                 $columns[$tableColumn->name ?? $property->getName()] = [
-                    $tableColumn->type ?? TextType::class,
+                    $tableColumn->type,
                     $columnOptions,
                 ];
             }

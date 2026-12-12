@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table;
 use MichaelKaefer\Table\Accessor\CallbackAccessor;
 use MichaelKaefer\Table\Accessor\ChainAccessor;
 use MichaelKaefer\Table\Accessor\PropertyPathAccessor;
+use MichaelKaefer\Table\Guesser\PropertyTypeGuesser;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -29,6 +30,11 @@ final class TableFactoryBuilder
      * @var ColumnTypeExtensionInterface[]
      */
     private array $columnTypeExtensions = [];
+
+    /**
+     * @var ColumnTypeGuesserInterface[]
+     */
+    private array $columnTypeGuessers = [];
 
     private ?AccessorInterface $accessor = null;
 
@@ -113,6 +119,25 @@ final class TableFactoryBuilder
         return $this;
     }
 
+    public function addColumnTypeGuesser(ColumnTypeGuesserInterface $guesser): self
+    {
+        $this->columnTypeGuessers[] = $guesser;
+
+        return $this->reset();
+    }
+
+    /**
+     * @param ColumnTypeGuesserInterface[] $guessers
+     */
+    public function addColumnTypeGuessers(array $guessers): self
+    {
+        foreach ($guessers as $guesser) {
+            $this->addColumnTypeGuesser($guesser);
+        }
+
+        return $this;
+    }
+
     public function setAccessor(AccessorInterface $accessor): self
     {
         $this->accessor = $accessor;
@@ -155,6 +180,7 @@ final class TableFactoryBuilder
             $this->tableTypeExtensions,
             new TypeContainer($this->columnTypes),
             $this->columnTypeExtensions,
+            [new PropertyTypeGuesser(), ...$this->columnTypeGuessers],
         );
     }
 

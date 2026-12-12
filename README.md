@@ -18,9 +18,6 @@ namespace App\Entity;
 use Doctrine\Common\Collections\Collection;
 use MichaelKaefer\Table\Attribute\AsTableType;
 use MichaelKaefer\Table\Attribute\TableColumn;
-use MichaelKaefer\Table\ColumnType\BooleanType;
-use MichaelKaefer\Table\ColumnType\CollectionType;
-use MichaelKaefer\Table\ColumnType\DateTimeType;
 
 #[AsTableType]
 final class Book
@@ -32,14 +29,15 @@ final class Book
         #[TableColumn]
         public string $title,
 
-        #[TableColumn(CollectionType::class)]
+        #[TableColumn]
         private Collection $categories,
     ) {
     }
 }
 ```
 
-Available column types are:
+The column types are guessed from the property types (see [Type guessing](#type-guessing)), but can also be set
+explicitly, for example `#[TableColumn(DateTimeType::class)]`. Available column types are:
 - [BooleanType](src/ColumnType/BooleanType.php)
 - [CollectionType](src/ColumnType/CollectionType.php) - Allows to combine multiple separate values in one column, for example multiple categories of a book
 - [ColumnType](src/ColumnType/ColumnType.php) - The base of all other types
@@ -588,10 +586,67 @@ $builder = Tables::createTableFactoryBuilder()->setTranslator($translator);
 
 Plain strings are not translated.
 
+## Type guessing
+
+The type of a column can be omitted. It is then guessed from the property of the
+`data_class` table option. Options of the guess are merged with the given options, the given ones win:
+
+```php
+$builder = $this->tableFactory->createBuilder(TableType::class, ['data_class' => Book::class])
+    ->add('id')
+    ->add('published') // BooleanType
+    ->add('created', null, [ // DateTimeType, guessed from the property "createdAt"
+        'property_path' => 'createdAt',
+        'format' => 'd.m.Y',
+    ])
+    ->add('authorName', null, ['property_path' => 'author.name']); // TextType, paths are not guessed
+```
+
+The property is the `property_path` option if it is a simple property name, otherwise the name of the column.
+If nothing can be guessed, there is no `data_class` or the `getter` option is used, the type is `TextType`.
+
+The [PropertyTypeGuesser](src/Guesser/PropertyTypeGuesser.php) is registered by default. It guesses from the
+native PHP type of the property:
+
+| Property type                                      | Column type      |
+|----------------------------------------------------|------------------|
+| `bool`                                             | `BooleanType`    |
+| `\DateTimeInterface`                               | `DateTimeType`   |
+| `array`, `iterable`, `\Traversable` (`Collection`) | `CollectionType` |
+| `int`, `float`, `string`                           | `TextType`       |
+
+Nullable types are guessed like their non-nullable type, cells with null data are rendered with the
+`empty_value` option.
+
+To add your own guesser implement `ColumnTypeGuesserInterface`. If several guessers return a guess, the one with
+the highest confidence wins:
+
+```php
+use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\ColumnTypeGuesserInterface;
+use MichaelKaefer\Table\Guess\Guess;
+use MichaelKaefer\Table\Guess\TypeGuess;
+
+final class BirthdayTypeGuesser implements ColumnTypeGuesserInterface
+{
+    public function guessType(string $class, string $property): ?TypeGuess
+    {
+        if ('birthday' !== $property) {
+            return null;
+        }
+
+        return new TypeGuess(DateTimeType::class, ['format' => 'd.m.'], Guess::VERY_HIGH_CONFIDENCE);
+    }
+}
+```
+
+With the bundle guessers are registered by autoconfiguration (tag `table.column_type_guesser`), without it with
+`Tables::createTableFactoryBuilder()->addColumnTypeGuesser(new BirthdayTypeGuesser())`.
+
 ## The `data_class` option
 
-Tables and columns have a `data_class` option holding the class of the rows. The component itself does not use
-it, but extensions can, for example to derive labels from the class. Tables defined with `#[AsTableType]` set it
+Tables and columns have a `data_class` option holding the class of the rows. The `data_class` of the table is
+used for [Type guessing](#type-guessing). Extensions can use it too, for example to derive labels from the class. Tables defined with `#[AsTableType]` set it
 to their class, for both the table and its columns:
 
 ```php
@@ -627,6 +682,7 @@ building a cell (including errors of your own column types, transformers and get
 Invalid options throw the exceptions of the OptionsResolver component.
 
 ## Testing
-
-    composer update
-    ./vendor/bin/phpunit
+```
+composer update
+./vendor/bin/phpunit
+```

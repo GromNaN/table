@@ -12,9 +12,12 @@ use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\CircularReferenceException;
 use MichaelKaefer\Table\Exception\TypeNotFoundException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
+use MichaelKaefer\Table\Guesser\ColumnTypeGuesserChain;
+use MichaelKaefer\Table\Guesser\PropertyTypeGuesser;
 use MichaelKaefer\Table\TableRegistry;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\BooleanTypeExtension;
+use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\TableType\EmptyTableType;
 use MichaelKaefer\Table\Tests\Fixture\TableType\PersonTableType;
 use MichaelKaefer\Table\TypeContainer;
@@ -165,6 +168,21 @@ final class TableRegistryTest extends TestCase
 
         $this->assertSame([$extension], $registry->getTableType(PersonTableType::class)->getExtensions());
         $this->assertSame([], $registry->getTableType(EmptyTableType::class)->getExtensions());
+    }
+
+    public function testColumnTypeGuesser(): void
+    {
+        $guesser = new PropertyTypeGuesser();
+        $registry = new TableRegistry(new TypeContainer(), [], new TypeContainer(), [], [$guesser]);
+
+        $this->assertInstanceOf(ColumnTypeGuesserChain::class, $registry->getColumnTypeGuesser());
+        $this->assertSame($registry->getColumnTypeGuesser(), $registry->getColumnTypeGuesser());
+        $this->assertSame(BooleanType::class, $registry->getColumnTypeGuesser()->guessType(Person::class, 'active')?->getType());
+    }
+
+    public function testNoColumnTypeGuesser(): void
+    {
+        $this->assertNull($this->createRegistry()->getColumnTypeGuesser());
     }
 
     private function createRegistry(array $tableTypes = [], array $tableTypeExtensions = [], array $columnTypes = [], array $columnTypeExtensions = []): TableRegistry

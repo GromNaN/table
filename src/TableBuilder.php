@@ -2,22 +2,23 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\ColumnNotFoundException;
 
 final class TableBuilder
 {
     /**
-     * @var array<string, ColumnConfig>
+     * @var array<string, ColumnConfig|array{?string, array}>
      */
     private array $columns = [];
 
-    public function __construct(private readonly array $options)
+    public function __construct(private readonly array $options, private readonly ?ColumnTypeGuesserInterface $typeGuesser = null)
     {
     }
 
-    public function add(string $name, string $type, array $options = []): self
+    public function add(string $name, ?string $type = null, array $options = []): self
     {
-        $this->columns[$name] = new ColumnConfig($name, $type, $options);
+        $this->columns[$name] = [$type, $options];
 
         return $this;
     }
@@ -36,7 +37,7 @@ final class TableBuilder
             throw new ColumnNotFoundException(\sprintf('The column "%s" does not exist.', $name));
         }
 
-        return $this->columns[$name];
+        return $this->resolveColumn($name);
     }
 
     public function remove(string $name): self
@@ -48,6 +49,59 @@ final class TableBuilder
 
     public function getTable(): TableConfig
     {
-        return new TableConfig($this->options, $this->columns);
+        $columns = [];
+
+        foreach (\array_keys($this->columns) as $name) {
+            $columns[$name] = $this->resolveColumn($name);
+        }
+
+        return new TableConfig($this->options, $columns);
+    }
+
+    private function resolveColumn(string $name): ColumnConfig
+    {
+        if ($this->columns[$name] instanceof ColumnConfig) {
+            return $this->columns[$name];
+        }
+
+        [$type, $options] = $this->columns[$name];
+
+        if (null === $type) {
+            [$type, $options] = $this->guessType($name, $options);
+        }
+
+        return $this->columns[$name] = new ColumnConfig($name, $type, $options);
+    }
+
+    /**
+     * @return array{string, array}
+     */
+    private function guessType(string $name, array $options): array
+    {
+        $class = $this->options['data_class'] ?? null;
+
+        // A getter reads the data from somewhere else than the property
+        if (null === $class || null === $this->typeGuesser || isset($options['getter'])) {
+            return [TextType::class, $options];
+        }
+
+        $guess = $this->typeGuesser->guessType($class, self::getProperty($name, $options));
+
+        if (null === $guess) {
+            return [TextType::class, $options];
+        }
+
+        return [$guess->getType(), \array_merge($guess->getOptions(), $options)];
+    }
+
+    private static function getProperty(string $name, array $options): string
+    {
+        $propertyPath = $options['property_path'] ?? null;
+
+        if (\is_string($propertyPath) && '' !== $propertyPath && !\preg_match('/[.\[]/', $propertyPath)) {
+            return $propertyPath;
+        }
+
+        return $name;
     }
 }

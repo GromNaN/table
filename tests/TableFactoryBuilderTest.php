@@ -6,7 +6,11 @@ use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\AccessorInterface;
 use MichaelKaefer\Table\CellContext;
 use MichaelKaefer\Table\ColumnType\BooleanType;
+use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\ColumnTypeGuesserInterface;
+use MichaelKaefer\Table\Guess\Guess;
+use MichaelKaefer\Table\Guess\TypeGuess;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\DataClassType;
 use MichaelKaefer\Table\TableType\TableType;
@@ -122,5 +126,35 @@ final class TableFactoryBuilderTest extends TestCase
 
         $this->assertSame('label.name (messages, en)', $view->vars['head'][0][0]->vars['value']);
         $this->assertSame('label.name (messages, en)', $view->vars['foot'][0][0]->vars['value']);
+    }
+
+    public function testPropertyTypeGuesserIsRegisteredByDefault(): void
+    {
+        $table = Tables::createTableFactoryBuilder()->getTableFactory()
+            ->createBuilder(TableType::class, ['data_class' => Person::class])
+            ->add('active')
+            ->getTable();
+
+        $this->assertSame(BooleanType::class, $table->get('active')->type);
+    }
+
+    public function testColumnTypeGuesser(): void
+    {
+        $guesser = new class implements ColumnTypeGuesserInterface {
+            public function guessType(string $class, string $property): TypeGuess
+            {
+                return new TypeGuess(DateTimeType::class, ['format' => 'Y'], Guess::VERY_HIGH_CONFIDENCE);
+            }
+        };
+
+        $table = Tables::createTableFactoryBuilder()
+            ->addColumnTypeGuessers([$guesser])
+            ->getTableFactory()
+            ->createBuilder(TableType::class, ['data_class' => Person::class])
+            ->add('active')
+            ->getTable();
+
+        $this->assertSame(DateTimeType::class, $table->get('active')->type);
+        $this->assertSame(['format' => 'Y'], $table->get('active')->options);
     }
 }

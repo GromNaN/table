@@ -14,7 +14,7 @@ final readonly class TableBuilderFactory
     {
         $options = $this->resolve($this->tableRegistry->getTableType($type), $options);
 
-        $builder = new TableBuilder($options);
+        $builder = new TableBuilder($options, $this->tableRegistry->getColumnTypeGuesser());
 
         $this->buildTable($builder, $this->tableRegistry->getTableType($type), $options);
 
