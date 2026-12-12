@@ -6,6 +6,13 @@ An extensible component for rendering tables.
 
 ## Installation
 
+In Symfony apps install the bundle, which registers the factories, the column types, the type guesser, the
+Twig extension and the templates, and autoconfigures your own types, extensions and guessers:
+
+    composer require michaelkaefer/table-bundle
+
+Without Symfony install only the component (see [Usage without Symfony](#usage-without-symfony)):
+
     composer require michaelkaefer/table
 
 ## Quick start
@@ -821,7 +828,5 @@ building a cell (including errors of your own column types, transformers and get
 Invalid options throw the exceptions of the OptionsResolver component.
 
 ## Testing
-```
-composer update
-./vendor/bin/phpunit
-```
+
+    ./vendor/bin/phpunit
