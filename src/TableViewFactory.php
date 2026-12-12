@@ -52,7 +52,7 @@ final readonly class TableViewFactory
     }
 
     /**
-     * @param array<int, ResolvedColumn>          $columns
+     * @param array<int, ResolvedColumn>         $columns
      * @param \Closure(ResolvedColumn): CellView $createCell
      *
      * @return array<int, CellView>

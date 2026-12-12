@@ -38,7 +38,8 @@
         "symfony/dependency-injection": "^8.1",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
-        "symfony/translation-contracts": "^3.6"
+        "symfony/translation-contracts": "^3.6",
+        "friendsofphp/php-cs-fixer": "^3.95"
     },
     "extra": {
         "branch-alias": {
