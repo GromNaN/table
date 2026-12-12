@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\ColumnType;
 
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\CellContext;
+use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -20,6 +21,15 @@ final class CollectionType extends AbstractColumnType
             ->setAllowedTypes('entry_options', ['array']);
     }
 
+    /**
+     * @param array{
+     *     entry_type: string,
+     *     entry_options: array<string, mixed>,
+     *     ...<string, mixed>
+     * } $options
+     *
+     * @return array<int, CellView>
+     */
     public function transformData(mixed $data, array $options, CellContext $context): array
     {
         if (!\is_iterable($data)) {

@@ -147,6 +147,10 @@ final class TableTypeTest extends TableIntegrationTestCase
         $this->createView([], ['head' => 'yes']);
     }
 
+    /**
+     * @param iterable<mixed>      $iterable
+     * @param array<string, mixed> $options
+     */
     private function createView(iterable $iterable, array $options = []): TableView
     {
         $table = $this->tableFactory->createBuilder(TableType::class, $options)

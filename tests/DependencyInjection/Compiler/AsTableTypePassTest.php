@@ -59,8 +59,14 @@ final class AsTableTypePassTest extends TestCase
 
     public function testCreatedTableType(): void
     {
-        $builder = Tables::createTableFactoryBuilder()
-            ->addTableType(new DataClassType(...$this->process(Article::class)->getArguments()), Article::class);
+        $container = new ContainerBuilder();
+        $container->setDefinition(Article::class, new Definition(Article::class))->addResourceTag('table.as_table_type');
+        new AsTableTypePass()->process($container);
+
+        $tableType = $container->get(Article::class.'.table_type');
+        $this->assertInstanceOf(DataClassType::class, $tableType);
+
+        $builder = Tables::createTableFactoryBuilder()->addTableType($tableType, Article::class);
 
         $view = $builder->getTableViewFactory()->create(
             $builder->getTableFactory()->create(Article::class),

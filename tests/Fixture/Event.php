@@ -4,6 +4,9 @@ namespace MichaelKaefer\Table\Tests\Fixture;
 
 class Event
 {
+    /**
+     * @param array<int, EventRegistration> $registrations
+     */
     public function __construct(
         public ?int $id = null,
         public ?string $name = null,

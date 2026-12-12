@@ -4,6 +4,9 @@ namespace MichaelKaefer\Table\Tests\Fixture;
 
 class RoomDeskScreen implements LinkableInterface
 {
+    /**
+     * @param array<int, string> $brands
+     */
     public function __construct(
         public ?int $id = null,
         public ?string $name = null,

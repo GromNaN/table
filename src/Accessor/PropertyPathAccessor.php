@@ -75,6 +75,8 @@ final readonly class PropertyPathAccessor implements AccessorInterface
     /**
      * Whether the traversal of the path stopped at null (and not at another
      * scalar like a string, which is a wrong path).
+     *
+     * @param object|array<mixed> $objectOrArray
      */
     private function hasNullOnPath(object|array $objectOrArray, PropertyPathInterface $propertyPath): bool
     {

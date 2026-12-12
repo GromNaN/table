@@ -62,6 +62,8 @@ final class TableFactoryBuilderTest extends TestCase
 
             public function transformData(mixed $data, array $options, CellContext $context): string
             {
+                \assert(\is_string($data));
+
                 return $data.$this->suffix;
             }
         };

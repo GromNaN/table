@@ -6,6 +6,22 @@ use MichaelKaefer\Table\AbstractTableType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+/**
+ * The base of all table types.
+ *
+ * @phpstan-type TableOptions array{
+ *     head: bool,
+ *     foot: bool,
+ *     attr: array<string, mixed>,
+ *     head_attr: array<string, mixed>,
+ *     body_attr: array<string, mixed>,
+ *     foot_attr: array<string, mixed>,
+ *     row_attr: array<string, mixed>|(callable(mixed, mixed): mixed),
+ *     empty_message: string|TranslatableInterface|null,
+ *     data_class: string|null,
+ *     ...<string, mixed>
+ * }
+ */
 final class TableType extends AbstractTableType
 {
     public function configureOptions(OptionsResolver $resolver): void

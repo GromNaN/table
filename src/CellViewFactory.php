@@ -2,6 +2,7 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\ColumnType\ColumnType;
 use MichaelKaefer\Table\Exception\LogicException;
 use Symfony\Component\PropertyAccess\PropertyPath;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
@@ -9,6 +10,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
+ * @phpstan-import-type ColumnOptions from ColumnType
+ *
  * @internal
  */
 final readonly class CellViewFactory
@@ -24,11 +27,15 @@ final readonly class CellViewFactory
      * Without a name (e.g. entries of CollectionType) there is no implicit
      * property path, so the whole value is used unless "property_path" or
      * "getter" is set.
+     *
+     * @param array<string, mixed> $options
      */
     public function resolveColumn(string|int|null $name, string $columnType, array $options): ResolvedColumn
     {
         $resolvedType = $this->tableRegistry->getColumnType($columnType);
 
+        // The resolver validated the options against the types of ColumnType and its children
+        /** @var ColumnOptions $options */
         $options = $resolvedType->getOptionsResolver()->resolve($options);
 
         return new ResolvedColumn($name, $columnType, $resolvedType, $options, $this->propertyPath($name, $options));
@@ -117,7 +124,12 @@ final readonly class CellViewFactory
      * Translates labels and values implementing TranslatableInterface, e.g. the
      * "true_value" of BooleanType. Other values are returned unchanged.
      *
+     * @template T
+     *
+     * @param T      $value
      * @param string $subject Describes the value in the exception message, e.g. 'The label of the column "name"'
+     *
+     * @return (T is TranslatableInterface ? string : T)
      */
     public function translate(mixed $value, string $subject): mixed
     {
@@ -132,6 +144,9 @@ final readonly class CellViewFactory
         return $value->trans($this->translator);
     }
 
+    /**
+     * @param ColumnOptions $options
+     */
     private function propertyPath(string|int|null $name, array $options): ?PropertyPathInterface
     {
         // An explicit getter takes precedence over the property path
@@ -153,6 +168,8 @@ final readonly class CellViewFactory
     /**
      * Applies the "data" and "transformer" options, which run before the null
      * check, so that they can turn null into a value and vice versa.
+     *
+     * @param ColumnOptions $options
      */
     private static function applyDataOptions(mixed $value, array $options): mixed
     {
@@ -167,6 +184,9 @@ final readonly class CellViewFactory
         return $value;
     }
 
+    /**
+     * @param ColumnOptions $options
+     */
     private function transformData(ResolvedColumnType $type, mixed $value, array $options, CellContext $context): mixed
     {
         foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {
@@ -182,6 +202,7 @@ final readonly class CellViewFactory
 
     /**
      * @param 'buildView'|'buildHeadView'|'buildFootView' $method
+     * @param ColumnOptions                               $options
      */
     private static function callBuildMethods(ResolvedColumnType $type, string $method, CellView $cellView, array $options): void
     {

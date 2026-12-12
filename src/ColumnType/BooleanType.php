@@ -26,6 +26,13 @@ final class BooleanType extends AbstractColumnType
         return TextType::class;
     }
 
+    /**
+     * @param array{
+     *     true_value: string|TranslatableInterface,
+     *     false_value: string|TranslatableInterface,
+     *     ...<string, mixed>
+     * } $options
+     */
     public function transformData(mixed $data, array $options, CellContext $context): string|TranslatableInterface
     {
         return $data ? $options['true_value'] : $options['false_value'];

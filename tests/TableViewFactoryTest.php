@@ -16,6 +16,7 @@ use MichaelKaefer\Table\RowView;
 use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
+use MichaelKaefer\Table\TableView;
 use MichaelKaefer\Table\TableViewFactory;
 use MichaelKaefer\Table\Test\TableIntegrationTestCase;
 use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
@@ -58,6 +59,25 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         }
     }
 
+    public function testRowKeyThatIsNoStringOrIntIsNamedByItsType(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class)
+            ->add('[date]', DateTimeType::class)
+            ->getTable();
+
+        $rows = static function (): \Generator {
+            yield new \stdClass() => ['date' => 'foo'];
+        };
+
+        try {
+            $this->tableViewFactory->create($table, $rows());
+            $this->fail('No exception thrown.');
+        } catch (CellException $e) {
+            $this->assertSame('stdClass', $e->row);
+            $this->assertInstanceOf(UnexpectedTypeException::class, $e->getPrevious());
+        }
+    }
+
     public function testHeadCellError(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class)
@@ -85,7 +105,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
             $this->tableViewFactory->create($table, [['children' => 'foo']]);
             $this->fail('No exception thrown.');
         } catch (CellException $e) {
-            $this->assertInstanceOf(\TypeError::class, $e->getPrevious());
+            $this->assertInstanceOf(UnexpectedTypeException::class, $e->getPrevious());
             $this->assertStringStartsWith(\sprintf('Could not build the cell of column "[children]" (%s) in row "0": ', TableColumnType::class), $e->getMessage());
         }
     }
@@ -164,8 +184,13 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
                 return $this->parent;
             }
 
+            /**
+             * @param array{suffix: string, ...<string, mixed>} $options
+             */
             public function transformData(mixed $data, array $options, CellContext $context): string
             {
+                \assert(\is_string($data));
+
                 return $data.$options['suffix'];
             }
         };
@@ -219,7 +244,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
 
         $rows = $view->vars['body'];
         $this->assertSame(['counted', 'column'], $rows[1][0]->vars['block_prefixes']);
-        $this->assertSame(['counted', 'column'], $rows[1][1]->vars['value'][0]->vars['block_prefixes']);
+        $this->assertSame(['counted', 'column'], self::cells($rows[1][1]->vars['value'])[0]->vars['block_prefixes']);
         $this->assertSame(1, $columnType->calls);
     }
 
@@ -286,6 +311,27 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         );
     }
 
+    public function testRowAttrArrayCallable(): void
+    {
+        $rowAttr = new class {
+            /**
+             * @return array<string, string>
+             */
+            public function attr(mixed $row, string $key): array
+            {
+                return ['data-key' => $key];
+            }
+        };
+
+        $table = $this->tableFactory->createBuilder(TableType::class, ['row_attr' => [$rowAttr, 'attr']])
+            ->add('[name]', TextType::class)
+            ->getTable();
+
+        $view = $this->tableViewFactory->create($table, ['x' => ['name' => 'a']]);
+
+        $this->assertSame(['data-key' => 'x'], $view->vars['body'][0]->vars['attr']);
+    }
+
     public function testRowAttrCallableMustReturnArray(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class, ['row_attr' => static fn (): string => 'foo'])
@@ -307,7 +353,9 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         $view = $this->tableViewFactory->create($table, [['children' => [[]]]]);
 
         $this->assertSame([], $view->vars['body'][0]->vars['attr']);
-        $this->assertSame(['class' => 'nested'], $view->vars['body'][0][0]->vars['value']->vars['body'][0]->vars['attr']);
+        $nested = $view->vars['body'][0][0]->vars['value'];
+        $this->assertInstanceOf(TableView::class, $nested);
+        $this->assertSame(['class' => 'nested'], $nested->vars['body'][0]->vars['attr']);
     }
 
     public function testColumnsCountsColumnsWithoutHead(): void

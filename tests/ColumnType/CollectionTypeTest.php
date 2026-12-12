@@ -21,6 +21,9 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
 {
     public const string TESTED_TYPE = CollectionType::class;
 
+    /**
+     * @return array<int, string>
+     */
     protected function getValidData(): array
     {
         return ['foo', 'bar'];
@@ -46,7 +49,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
         $entries = $this->createCellView(self::TESTED_TYPE, [$foo, $bar])->vars['value'];
 
         $this->assertSame([$foo, $bar], self::cellValues($entries));
-        $this->assertSame(['text', 'column'], $entries[0]->vars['block_prefixes']);
+        $this->assertSame(['text', 'column'], self::cells($entries)[0]->vars['block_prefixes']);
     }
 
     public function testIterator(): void
@@ -67,7 +70,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
         ])->vars['value'];
 
         $this->assertSame([1, 2], self::cellValues($entries));
-        $this->assertSame(['class' => 'foo'], $entries[0]->vars['attr']);
+        $this->assertSame(['class' => 'foo'], self::cells($entries)[0]->vars['attr']);
     }
 
     public function testEntryOptionsWithArrays(): void
@@ -91,7 +94,7 @@ final class CollectionTypeTest extends BaseColumnTypeTestCase
             ['target' => 'book/3', 'label' => 'screen3'],
             ['target' => 'book/4', 'label' => 'screen4'],
         ], self::cellValues($entries));
-        $this->assertSame(['link', 'column'], $entries[0]->vars['block_prefixes']);
+        $this->assertSame(['link', 'column'], self::cells($entries)[0]->vars['block_prefixes']);
     }
 
     public function testNestedCollection(): void

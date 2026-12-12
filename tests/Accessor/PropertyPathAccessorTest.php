@@ -37,6 +37,9 @@ final class PropertyPathAccessorTest extends TestCase
         $this->assertFalse(new PropertyPathAccessor()->isReadable(new Person(), new PropertyPath('foo'), null));
     }
 
+    /**
+     * @param object|array<mixed> $row
+     */
     #[DataProvider('emptyValues')]
     public function testEmptyValueIsReadableAndNull(object|array $row, string $path): void
     {
@@ -56,6 +59,9 @@ final class PropertyPathAccessorTest extends TestCase
         yield 'null on mixed path' => [['person' => new Person()], '[person].country.name'];
     }
 
+    /**
+     * @param object|array<mixed> $row
+     */
     #[DataProvider('notExistingPaths')]
     public function testNotExistingPathIsNotReadable(object|array $row, string $path): void
     {

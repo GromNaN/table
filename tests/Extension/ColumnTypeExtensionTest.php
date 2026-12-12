@@ -38,6 +38,9 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
         ];
     }
 
+    /**
+     * @param object|array<mixed> $row
+     */
     #[DataProvider('booleans')]
     public function testConfigureOptions(string $name, object|array $row, string $expected): void
     {

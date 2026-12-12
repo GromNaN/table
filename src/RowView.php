@@ -15,7 +15,7 @@ final class RowView implements \ArrayAccess, \IteratorAggregate, \Countable
 {
     /**
      * @var array{
-     *     attr: array,
+     *     attr: array<string, mixed>,
      *     ...<string, mixed>
      * }
      */
@@ -24,7 +24,8 @@ final class RowView implements \ArrayAccess, \IteratorAggregate, \Countable
     ];
 
     /**
-     * @param array<int, CellView> $cells
+     * @param array<int, CellView>                                   $cells
+     * @param array{attr?: array<string, mixed>, ...<string, mixed>} $vars
      */
     public function __construct(public array $cells = [], array $vars = [])
     {

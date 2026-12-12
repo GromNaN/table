@@ -53,6 +53,9 @@ final class TableFactoryBuilder
         return $this->reset();
     }
 
+    /**
+     * @param array<int|string, TableTypeInterface> $types Types with a string key are registered under that name
+     */
     public function addTableTypes(array $types): self
     {
         foreach ($types as $name => $type) {

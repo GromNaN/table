@@ -9,6 +9,9 @@ use MichaelKaefer\Table\ColumnType\CollectionType;
 #[AsTableType]
 final readonly class Page implements LinkableInterface
 {
+    /**
+     * @param iterable<PageCategory> $pageCategories
+     */
     public function __construct(
         #[TableColumn]
         private int $id,
@@ -34,6 +37,9 @@ final readonly class Page implements LinkableInterface
         return $this->name;
     }
 
+    /**
+     * @return iterable<PageCategory>
+     */
     public function getPageCategories(): iterable
     {
         return $this->pageCategories;

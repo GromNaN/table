@@ -6,10 +6,10 @@ final class TableView
 {
     /**
      * @var array{
-     *     attr: array,
-     *     head_attr: array,
-     *     body_attr: array,
-     *     foot_attr: array,
+     *     attr: array<string, mixed>,
+     *     head_attr: array<string, mixed>,
+     *     body_attr: array<string, mixed>,
+     *     foot_attr: array<string, mixed>,
      *     columns: int,
      *     empty_message: string|null,
      *     head: array<int, RowView>,
@@ -29,6 +29,19 @@ final class TableView
         'foot' => [],
     ];
 
+    /**
+     * @param array{
+     *     attr?: array<string, mixed>,
+     *     head_attr?: array<string, mixed>,
+     *     body_attr?: array<string, mixed>,
+     *     foot_attr?: array<string, mixed>,
+     *     columns?: int,
+     *     empty_message?: string|null,
+     *     head?: array<int, RowView>,
+     *     body?: array<int, RowView>,
+     *     foot?: array<int, RowView>,
+     * } $vars
+     */
     public function __construct(array $vars = [])
     {
         $this->vars = $vars + $this->vars;

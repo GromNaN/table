@@ -9,6 +9,9 @@ use MichaelKaefer\Table\ColumnType\CollectionType;
 #[AsTableType(['head' => false])]
 final readonly class Ship
 {
+    /**
+     * @param iterable<ShipCategory> $shipCategories
+     */
     public function __construct(
         #[TableColumn(CollectionType::class)]
         public iterable $shipCategories,

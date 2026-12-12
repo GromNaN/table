@@ -67,6 +67,16 @@ final class DateTimeType extends AbstractColumnType
         return TextType::class;
     }
 
+    /**
+     * @param array{
+     *     format: string,
+     *     date_format: int|null,
+     *     time_format: int|null,
+     *     locale: string|null,
+     *     timezone: \DateTimeZone|null,
+     *     ...<string, mixed>
+     * } $options
+     */
     public function transformData(mixed $data, array $options, CellContext $context): string
     {
         if (!$data instanceof \DateTimeInterface) {

@@ -9,6 +9,7 @@ use MichaelKaefer\Table\AbstractTableTypeExtension;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\ColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
+use MichaelKaefer\Table\ColumnTypeExtensionInterface;
 use MichaelKaefer\Table\Exception\CircularReferenceException;
 use MichaelKaefer\Table\Exception\TypeNotFoundException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
@@ -16,6 +17,7 @@ use MichaelKaefer\Table\Guesser\ColumnTypeGuesserChain;
 use MichaelKaefer\Table\Guesser\PropertyTypeGuesser;
 use MichaelKaefer\Table\TableRegistry;
 use MichaelKaefer\Table\TableType\TableType;
+use MichaelKaefer\Table\TableTypeExtensionInterface;
 use MichaelKaefer\Table\Tests\Fixture\ColumnType\BooleanTypeExtension;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\TableType\EmptyTableType;
@@ -185,6 +187,12 @@ final class TableRegistryTest extends TestCase
         $this->assertNull($this->createRegistry()->getColumnTypeGuesser());
     }
 
+    /**
+     * @param array<string, object>                    $tableTypes           Objects that are no types test the error
+     * @param array<int, TableTypeExtensionInterface>  $tableTypeExtensions
+     * @param array<string, object>                    $columnTypes          Objects that are no types test the error
+     * @param array<int, ColumnTypeExtensionInterface> $columnTypeExtensions
+     */
     private function createRegistry(array $tableTypes = [], array $tableTypeExtensions = [], array $columnTypes = [], array $columnTypeExtensions = []): TableRegistry
     {
         return new TableRegistry(new TypeContainer($tableTypes), $tableTypeExtensions, new TypeContainer($columnTypes), $columnTypeExtensions);

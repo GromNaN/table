@@ -26,7 +26,9 @@ final class TableRegistry
     private ColumnTypeGuesserInterface|false|null $columnTypeGuesser = null;
 
     /**
-     * @param iterable<ColumnTypeGuesserInterface> $columnTypeGuessers
+     * @param iterable<TableTypeExtensionInterface>  $tableTypeExtensions
+     * @param iterable<ColumnTypeExtensionInterface> $columnTypeExtensions
+     * @param iterable<ColumnTypeGuesserInterface>   $columnTypeGuessers
      */
     public function __construct(private readonly ContainerInterface $tableTypes, private readonly iterable $tableTypeExtensions, private readonly ContainerInterface $columnTypes, private readonly iterable $columnTypeExtensions, private readonly iterable $columnTypeGuessers = [])
     {
@@ -43,6 +45,9 @@ final class TableRegistry
         return $this->columnTypeGuesser ?: null;
     }
 
+    /**
+     * @param array<string, true> $checked The types already visited while resolving the parents
+     */
     public function getTableType(string $class, array $checked = []): ResolvedTableType
     {
         if (isset($checked[$class])) {
@@ -62,29 +67,17 @@ final class TableRegistry
         return $this->resolvedTableTypes[$class] = new ResolvedTableType(
             $type,
             $parent ? $this->getTableType($parent, $checked) : null,
-            $this->getTableTypeExtensions($class),
+            self::findExtensions($this->tableTypeExtensions, $class),
         );
     }
 
-    private function getTableTypeExtensions(string $type): array
-    {
-        $extensions = [];
-
-        foreach ($this->tableTypeExtensions as $extension) {
-            foreach ($extension->getExtendedTypes() as $extendedType) {
-                if ($extendedType === $type) {
-                    $extensions[] = $extension;
-                }
-            }
-        }
-
-        return $extensions;
-    }
-
+    /**
+     * @param array<string, true> $checked The types already visited while resolving the parents
+     */
     public function getColumnType(string $class, array $checked = []): ResolvedColumnType
     {
         if (isset($checked[$class])) {
-            $types = \implode(' > ', \array_merge(\array_keys($checked), [$class]));
+            $types = \implode(' > ', [...\array_keys($checked), $class]);
             throw new CircularReferenceException(\sprintf('Circular reference detected for column type "%s".', $types));
         }
 
@@ -100,23 +93,32 @@ final class TableRegistry
         return $this->resolvedColumnTypes[$class] = new ResolvedColumnType(
             $type,
             $parent ? $this->getColumnType($parent, $checked) : null,
-            $this->getColumnTypeExtensions($class),
+            self::findExtensions($this->columnTypeExtensions, $class),
         );
     }
 
-    private function getColumnTypeExtensions(string $columnType): array
+    /**
+     * Returns the extensions of a type in the order they were registered.
+     *
+     * @template T of TableTypeExtensionInterface|ColumnTypeExtensionInterface
+     *
+     * @param iterable<T> $extensions
+     *
+     * @return array<int, T>
+     */
+    private static function findExtensions(iterable $extensions, string $type): array
     {
-        $extensions = [];
+        $found = [];
 
-        foreach ($this->columnTypeExtensions as $extension) {
+        foreach ($extensions as $extension) {
             foreach ($extension->getExtendedTypes() as $extendedType) {
-                if ($extendedType === $columnType) {
-                    $extensions[] = $extension;
+                if ($extendedType === $type) {
+                    $found[] = $extension;
                 }
             }
         }
 
-        return $extensions;
+        return $found;
     }
 
     /**

@@ -4,6 +4,9 @@ namespace MichaelKaefer\Table\Tests\Fixture;
 
 class PersonCountry
 {
+    /**
+     * @param array<int, PersonCountryTag> $tags
+     */
     public function __construct(
         public ?int $id = null,
         public ?string $name = null,

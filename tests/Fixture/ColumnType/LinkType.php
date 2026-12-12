@@ -24,6 +24,9 @@ final class LinkType extends AbstractColumnType
         return 'link';
     }
 
+    /**
+     * @return array{target: string, label: string|null}
+     */
     public function transformData(mixed $data, array $options, CellContext $context): array
     {
         if (!$data instanceof LinkableInterface) {

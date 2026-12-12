@@ -17,9 +17,24 @@ use PHPUnit\Framework\TestCase;
 
 final class TableBuilderTest extends TestCase
 {
+    /**
+     * The resolved options of TableType, which TableBuilder receives from TableBuilderFactory.
+     */
+    private const array OPTIONS = [
+        'head' => false,
+        'foot' => false,
+        'attr' => [],
+        'head_attr' => [],
+        'body_attr' => [],
+        'foot_attr' => [],
+        'row_attr' => [],
+        'empty_message' => null,
+        'data_class' => null,
+    ];
+
     public function testAdd(): void
     {
-        $table = new TableBuilder([])
+        $table = new TableBuilder(self::OPTIONS)
             ->add('id', TextType::class)
             ->add('name', TextType::class, ['label' => 'Name'])
             ->getTable();
@@ -30,7 +45,7 @@ final class TableBuilderTest extends TestCase
 
     public function testAddReplacesColumnAtItsPosition(): void
     {
-        $table = new TableBuilder([])
+        $table = new TableBuilder(self::OPTIONS)
             ->add('id', TextType::class)
             ->add('name', TextType::class)
             ->add('id', BooleanType::class, ['label' => 'ID'])
@@ -42,7 +57,7 @@ final class TableBuilderTest extends TestCase
 
     public function testHas(): void
     {
-        $builder = new TableBuilder([])->add('id', TextType::class);
+        $builder = new TableBuilder(self::OPTIONS)->add('id', TextType::class);
 
         $this->assertTrue($builder->has('id'));
         $this->assertFalse($builder->has('name'));
@@ -50,7 +65,7 @@ final class TableBuilderTest extends TestCase
 
     public function testGet(): void
     {
-        $builder = new TableBuilder([])->add('id', TextType::class, ['label' => 'ID']);
+        $builder = new TableBuilder(self::OPTIONS)->add('id', TextType::class, ['label' => 'ID']);
 
         $this->assertEquals(new ColumnConfig('id', TextType::class, ['label' => 'ID']), $builder->get('id'));
     }
@@ -60,12 +75,12 @@ final class TableBuilderTest extends TestCase
         $this->expectException(ColumnNotFoundException::class);
         $this->expectExceptionMessageIs('The column "name" does not exist.');
 
-        new TableBuilder([])->get('name');
+        new TableBuilder(self::OPTIONS)->get('name');
     }
 
     public function testRemove(): void
     {
-        $builder = new TableBuilder([])
+        $builder = new TableBuilder(self::OPTIONS)
             ->add('id', TextType::class)
             ->add('name', TextType::class)
             ->remove('id');
@@ -76,7 +91,7 @@ final class TableBuilderTest extends TestCase
 
     public function testRemoveIgnoresUnknownColumn(): void
     {
-        $builder = new TableBuilder([])
+        $builder = new TableBuilder(self::OPTIONS)
             ->add('id', TextType::class)
             ->remove('name');
 
@@ -85,7 +100,7 @@ final class TableBuilderTest extends TestCase
 
     public function testRemoveAndAddAgainAppendsColumn(): void
     {
-        $builder = new TableBuilder([])
+        $builder = new TableBuilder(self::OPTIONS)
             ->add('id', TextType::class)
             ->add('name', TextType::class)
             ->remove('id')
@@ -96,7 +111,7 @@ final class TableBuilderTest extends TestCase
 
     public function testGetTableReturnsSnapshot(): void
     {
-        $builder = new TableBuilder(['head' => true])
+        $builder = new TableBuilder(['head' => true] + self::OPTIONS)
             ->add('id', TextType::class)
             ->add('name', TextType::class);
 
@@ -107,7 +122,7 @@ final class TableBuilderTest extends TestCase
             ->add('name', BooleanType::class)
             ->add('createdAt', TextType::class);
 
-        $this->assertSame(['head' => true], $table->options);
+        $this->assertSame(['head' => true] + self::OPTIONS, $table->options);
         $this->assertSame(['id', 'name'], \array_keys($table->columns));
         $this->assertSame(TextType::class, $table->get('name')->type);
         $this->assertSame(['name', 'createdAt'], \array_keys($builder->getTable()->columns));
@@ -115,7 +130,7 @@ final class TableBuilderTest extends TestCase
 
     public function testTableConfigGet(): void
     {
-        $table = new TableBuilder([])->add('id', TextType::class)->getTable();
+        $table = new TableBuilder(self::OPTIONS)->add('id', TextType::class)->getTable();
 
         $this->assertTrue($table->has('id'));
         $this->assertFalse($table->has('name'));
@@ -129,7 +144,7 @@ final class TableBuilderTest extends TestCase
     {
         $guesser = new PropertyTypeGuesser();
 
-        $table = new TableBuilder(['data_class' => Person::class], $guesser)
+        $table = new TableBuilder(['data_class' => Person::class] + self::OPTIONS, $guesser)
             ->add('id')
             ->add('active')
             ->add('createdAt', null, ['format' => 'Y'])
@@ -153,7 +168,7 @@ final class TableBuilderTest extends TestCase
             }
         };
 
-        $column = new TableBuilder(['data_class' => Person::class], $guesser)
+        $column = new TableBuilder(['data_class' => Person::class] + self::OPTIONS, $guesser)
             ->add('createdAt', null, ['format' => 'd.m.Y'])
             ->get('createdAt');
 
@@ -164,7 +179,7 @@ final class TableBuilderTest extends TestCase
     {
         $guesser = new PropertyTypeGuesser();
 
-        $builder = new TableBuilder(['data_class' => Person::class], $guesser)
+        $builder = new TableBuilder(['data_class' => Person::class] + self::OPTIONS, $guesser)
             ->add('enabled', null, ['property_path' => 'active'])
             ->add('countryName', null, ['property_path' => 'country.name'])
             ->add('createdAtIndex', null, ['property_path' => '[createdAt]']);
@@ -176,13 +191,13 @@ final class TableBuilderTest extends TestCase
 
     public function testNullTypeWithoutDataClassOrGuesserIsTextType(): void
     {
-        $this->assertSame(TextType::class, new TableBuilder([], new PropertyTypeGuesser())->add('active')->get('active')->type);
-        $this->assertSame(TextType::class, new TableBuilder(['data_class' => Person::class])->add('active')->get('active')->type);
+        $this->assertSame(TextType::class, new TableBuilder(self::OPTIONS, new PropertyTypeGuesser())->add('active')->get('active')->type);
+        $this->assertSame(TextType::class, new TableBuilder(['data_class' => Person::class] + self::OPTIONS)->add('active')->get('active')->type);
     }
 
     public function testColumnWithGetterIsNotGuessed(): void
     {
-        $column = new TableBuilder(['data_class' => Person::class], new PropertyTypeGuesser())
+        $column = new TableBuilder(['data_class' => Person::class] + self::OPTIONS, new PropertyTypeGuesser())
             ->add('active', null, ['getter' => static fn (Person $person): string => 'x'])
             ->get('active');
 
@@ -192,6 +207,9 @@ final class TableBuilderTest extends TestCase
     public function testColumnsAreGuessedLazily(): void
     {
         $guesser = new class implements ColumnTypeGuesserInterface {
+            /**
+             * @var array<int, string>
+             */
             public array $properties = [];
 
             public function guessType(string $class, string $property): ?TypeGuess
@@ -202,7 +220,7 @@ final class TableBuilderTest extends TestCase
             }
         };
 
-        $builder = new TableBuilder(['data_class' => Person::class], $guesser)
+        $builder = new TableBuilder(['data_class' => Person::class] + self::OPTIONS, $guesser)
             ->add('id')
             ->add('name')
             ->remove('id');

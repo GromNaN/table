@@ -42,6 +42,10 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         ]);
     }
 
+    /**
+     * @param array{0: string, 1?: string|null, 2?: array<string, mixed>} $column   The arguments of TableBuilder::add()
+     * @param iterable<mixed>                                             $iterable
+     */
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
@@ -265,6 +269,10 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $this->assertSame("| Name |\n| --- |\n| foo |\n", $template->render(['table' => $view]));
     }
 
+    /**
+     * @param iterable<mixed>    $iterable
+     * @param array<int, string> $themes
+     */
     private function assertMarkdown(string $expected, TableConfig $table, iterable $iterable, array $themes = self::THEMES): void
     {
         $markdown = new TwigRenderer($this->twig, $themes)->render($this->tableViewFactory->create($table, $iterable));

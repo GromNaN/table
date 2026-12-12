@@ -28,6 +28,13 @@ final class EnumType extends AbstractColumnType
         return TextType::class;
     }
 
+    /**
+     * @param array{
+     *     class: class-string<\UnitEnum>|null,
+     *     case_label: (callable(\UnitEnum): (string|TranslatableInterface))|null,
+     *     ...<string, mixed>
+     * } $options
+     */
     public function transformData(mixed $data, array $options, CellContext $context): string|TranslatableInterface
     {
         $case = self::case($data, $options['class']);

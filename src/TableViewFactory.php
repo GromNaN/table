@@ -4,13 +4,20 @@ namespace MichaelKaefer\Table;
 
 use MichaelKaefer\Table\Exception\CellException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
+use MichaelKaefer\Table\TableType\TableType;
 
+/**
+ * @phpstan-import-type TableOptions from TableType
+ */
 final readonly class TableViewFactory
 {
     public function __construct(private CellViewFactory $cellViewFactory, private TableFactory $tableFactory)
     {
     }
 
+    /**
+     * @param iterable<mixed> $iterable The rows
+     */
     public function create(TableConfig $table, iterable $iterable): TableView
     {
         $columns = $this->resolveColumns($table->columns);
@@ -74,8 +81,9 @@ final readonly class TableViewFactory
     }
 
     /**
-     * @param array<int, ResolvedColumn>          $columns
-     * @param array|callable(mixed, mixed): mixed $rowAttr
+     * @param array<int, ResolvedColumn> $columns
+     * @param iterable<mixed>            $iterable
+     * @param TableOptions['row_attr']  $rowAttr
      *
      * @return array<int, RowView>
      */
@@ -90,7 +98,7 @@ final readonly class TableViewFactory
                 try {
                     $row[] = $this->cellViewFactory->createCell($column, $item, $context);
                 } catch (\Throwable $e) {
-                    throw new CellException((string) $column->name, $column->type, $rowKey, $e);
+                    throw new CellException((string) $column->name, $column->type, \is_int($rowKey) || \is_string($rowKey) ? $rowKey : \get_debug_type($rowKey), $e);
                 }
             }
 
@@ -101,11 +109,14 @@ final readonly class TableViewFactory
     }
 
     /**
-     * @param array|callable(mixed, mixed): mixed $rowAttr
+     * @param TableOptions['row_attr'] $rowAttr
+     *
+     * @return array<string, mixed>
      */
     private static function rowAttr(array|callable $rowAttr, mixed $item, mixed $rowKey): array
     {
-        if (\is_array($rowAttr)) {
+        // An array callable like [$object, 'method'] is an array as well
+        if (!\is_callable($rowAttr)) {
             return $rowAttr;
         }
 
@@ -115,6 +126,7 @@ final readonly class TableViewFactory
             throw new UnexpectedTypeException(\sprintf('The "row_attr" callable must return an array, "%s" returned for the row "%s".', \get_debug_type($attr), \is_scalar($rowKey) ? $rowKey : \get_debug_type($rowKey)));
         }
 
+        /** @var array<string, mixed> $attr Like the "attr" options, the keys are attribute names */
         return $attr;
     }
 }

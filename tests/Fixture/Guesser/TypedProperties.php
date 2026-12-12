@@ -13,7 +13,9 @@ final class TypedProperties
     public int $int = 0;
     public float $float = 0.0;
     public string $string = '';
+    /** @var array<mixed> */
     public array $array = [];
+    /** @var iterable<mixed> */
     public iterable $iterable = [];
     public ?\DateTimeImmutable $dateTimeImmutable = null;
     public \DateTimeInterface $dateTimeInterface;

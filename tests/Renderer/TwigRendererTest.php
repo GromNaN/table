@@ -73,6 +73,10 @@ final class TwigRendererTest extends TableIntegrationTestCase
         return [new LinkTableTypeExtension()];
     }
 
+    /**
+     * @param array{0: string, 1?: string|null, 2?: array<string, mixed>} $column   The arguments of TableBuilder::add()
+     * @param iterable<mixed>                                             $iterable
+     */
     #[DataProvider('column')]
     public function testColumn(array $column, iterable $iterable, string $expected): void
     {
@@ -595,6 +599,10 @@ final class TwigRendererTest extends TableIntegrationTestCase
         yield ['bootstrap_6.html.twig'];
     }
 
+    /**
+     * @param iterable<mixed>    $iterable
+     * @param array<int, string> $themes
+     */
     private function assertTable(string $expectedHtml, TableConfig $table, iterable $iterable, array $themes = self::THEMES): void
     {
         $html = new TwigRenderer($this->twig, $themes)->render($this->tableViewFactory->create($table, $iterable));

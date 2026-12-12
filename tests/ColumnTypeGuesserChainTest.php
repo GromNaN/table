@@ -37,6 +37,9 @@ final class ColumnTypeGuesserChainTest extends TestCase
     public function testPassesClassAndProperty(): void
     {
         $guesser = new class implements ColumnTypeGuesserInterface {
+            /**
+             * @var array<int, array{string, string}>
+             */
             public array $calls = [];
 
             public function guessType(string $class, string $property): ?TypeGuess

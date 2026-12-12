@@ -4,18 +4,28 @@ namespace MichaelKaefer\Table;
 
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\ColumnNotFoundException;
+use MichaelKaefer\Table\TableType\TableType;
 
+/**
+ * @phpstan-import-type TableOptions from TableType
+ */
 final class TableBuilder
 {
     /**
-     * @var array<string, ColumnConfig|array{?string, array}>
+     * @var array<string, ColumnConfig|array{?string, array<string, mixed>}>
      */
     private array $columns = [];
 
+    /**
+     * @param TableOptions $options The resolved options of the table
+     */
     public function __construct(private readonly array $options, private readonly ?ColumnTypeGuesserInterface $typeGuesser = null)
     {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function add(string $name, ?string $type = null, array $options = []): self
     {
         $this->columns[$name] = [$type, $options];
@@ -74,7 +84,9 @@ final class TableBuilder
     }
 
     /**
-     * @return array{string, array}
+     * @param array<string, mixed> $options
+     *
+     * @return array{string, array<string, mixed>}
      */
     private function guessType(string $name, array $options): array
     {
@@ -94,6 +106,9 @@ final class TableBuilder
         return [$guess->getType(), \array_merge($guess->getOptions(), $options)];
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private static function getProperty(string $name, array $options): string
     {
         $propertyPath = $options['property_path'] ?? null;

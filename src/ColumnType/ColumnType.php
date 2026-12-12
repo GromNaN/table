@@ -9,6 +9,24 @@ use Symfony\Component\PropertyAccess\PropertyPath;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+/**
+ * The base of all column types.
+ *
+ * @phpstan-type ColumnOptions array{
+ *     label: string|TranslatableInterface|null,
+ *     label_attr: array<string, mixed>,
+ *     head: bool,
+ *     attr: array<string, mixed>,
+ *     property_path: PropertyPathInterface|false|null,
+ *     getter: callable|null,
+ *     priority: int,
+ *     data_class: string|null,
+ *     data: mixed,
+ *     transformer: callable|null,
+ *     empty_value: string|TranslatableInterface|null,
+ *     ...<string, mixed>
+ * }
+ */
 final class ColumnType extends AbstractColumnType
 {
     public function configureOptions(OptionsResolver $resolver): void

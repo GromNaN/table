@@ -15,5 +15,6 @@ return (new PhpCsFixer\Config())
         'ordered_imports' => true,
         'declare_strict_types' => false,
         'native_function_invocation' => ['include' => ['@internal']],
+        'phpdoc_to_comment' => ['allow_before_return_statement' => true],
     ])
     ->setFinder($finder);

@@ -16,6 +16,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CellViewFactoryTest extends ColumnTypeTestCase
 {
+    /**
+     * @param object|array<mixed> $row
+     */
     #[DataProvider('propertyPath')]
     public function testPropertyPath(string $name, object|array $row, mixed $expected): void
     {

@@ -19,6 +19,9 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
 
     abstract protected function getValidData(): mixed;
 
+    /**
+     * @return array<string, mixed> The options every test of the column type needs, e.g. required options
+     */
     protected function getTestOptions(): array
     {
         return [];

@@ -10,7 +10,7 @@ final class CellView
      * @var array{
      *     value: mixed,
      *     data: mixed,
-     *     attr: array,
+     *     attr: array<string, mixed>,
      *     is_empty: bool,
      *     head: bool,
      *     priority: int,
@@ -33,6 +33,19 @@ final class CellView
         'block_suffix' => 'cell',
     ];
 
+    /**
+     * @param array{
+     *     value?: mixed,
+     *     data?: mixed,
+     *     attr?: array<string, mixed>,
+     *     is_empty?: bool,
+     *     head?: bool,
+     *     priority?: int,
+     *     block_prefixes?: array<int, string>,
+     *     block_suffix?: string,
+     *     ...<string, mixed>
+     * } $vars
+     */
     public function __construct(array $vars = [])
     {
         $this->vars = $vars + $this->vars;

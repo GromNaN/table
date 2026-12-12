@@ -10,5 +10,8 @@ interface TableTypeInterface
 
     public function getParent(): ?string;
 
+    /**
+     * @param array<string, mixed> $options The resolved options
+     */
     public function buildTable(TableBuilder $builder, array $options): void;
 }

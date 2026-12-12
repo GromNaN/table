@@ -15,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 
 final class PropertyTypeGuesserTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{string, string, int}>
+     */
     public static function provideGuesses(): iterable
     {
         yield 'bool' => ['bool', BooleanType::class, Guess::HIGH_CONFIDENCE];
@@ -44,6 +47,9 @@ final class PropertyTypeGuesserTest extends TestCase
         $this->assertSame($confidence, $guess->getConfidence());
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
     public static function provideNoGuesses(): iterable
     {
         yield 'object' => [TypedProperties::class, 'object'];

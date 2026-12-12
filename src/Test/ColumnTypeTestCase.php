@@ -8,11 +8,17 @@ use MichaelKaefer\Table\TableType\TableType;
 
 abstract class ColumnTypeTestCase extends TableIntegrationTestCase
 {
+    /**
+     * @param array<string, mixed> $options
+     */
     protected function createCellView(string $columnType, mixed $data, array $options = []): CellView
     {
         return $this->createCellViewFromRow($columnType, $data, 'value', $options + ['property_path' => false]);
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     protected function createCellViewFromRow(string $columnType, mixed $row, string $name, array $options = []): CellView
     {
         $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
@@ -22,6 +28,9 @@ abstract class ColumnTypeTestCase extends TableIntegrationTestCase
         return $this->unwrap(fn () => $this->tableViewFactory->create($table, [$row]))->vars['body'][0][0];
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     protected function createHeadCellView(string $columnType, string $name = 'value', array $options = []): CellView
     {
         $table = $this->tableFactory->createBuilder(TableType::class, ['head' => true])

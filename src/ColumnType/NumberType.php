@@ -59,6 +59,18 @@ final class NumberType extends AbstractColumnType
         return TextType::class;
     }
 
+    /**
+     * @param array{
+     *     scale: int<0, max>|null,
+     *     rounding_mode: \RoundingMode,
+     *     grouping: bool,
+     *     decimal_separator: string,
+     *     thousands_separator: string,
+     *     locale_aware: bool,
+     *     locale: string|null,
+     *     ...<string, mixed>
+     * } $options
+     */
     public function transformData(mixed $data, array $options, CellContext $context): string
     {
         if (!\is_int($data) && !\is_float($data) && !(\is_string($data) && \is_numeric($data))) {

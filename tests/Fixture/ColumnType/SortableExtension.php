@@ -23,7 +23,7 @@ final class SortableExtension extends AbstractColumnTypeExtension
 
     public function buildHeadView(CellView $view, array $options): void
     {
-        $view->vars['sort_url'] = $options['sortable'] ? '?sort='.$view->vars['value'] : null;
+        $view->vars['sort_url'] = $options['sortable'] && \is_string($view->vars['value']) ? '?sort='.$view->vars['value'] : null;
     }
 
     public function buildFootView(CellView $view, array $options): void

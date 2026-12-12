@@ -71,21 +71,41 @@ abstract class TableIntegrationTestCase extends TestCase
         return null;
     }
 
+    /**
+     * @param iterable<mixed>      $iterable The rows
+     * @param array<string, mixed> $options
+     */
     protected function createTableView(string $tableType, iterable $iterable, array $options = []): TableView
     {
         return $this->tableViewFactory->create($this->tableFactory->create($tableType, $options), $iterable);
     }
 
     /**
-     * Maps cell views to their values.
+     * Asserts that a value is a row or a list of cell views (e.g. the value of
+     * a CollectionType cell) and returns the cell views.
      *
-     * @param array<int, CellView>|RowView $cells
+     * @return array<int, CellView>
+     */
+    protected static function cells(mixed $cells): array
+    {
+        if ($cells instanceof RowView) {
+            return $cells->cells;
+        }
+
+        self::assertIsList($cells);
+        self::assertContainsOnlyInstancesOf(CellView::class, $cells);
+
+        return $cells;
+    }
+
+    /**
+     * Maps a row or a list of cell views to their values.
      *
      * @return array<int, mixed>
      */
-    protected static function cellValues(array|RowView $cells): array
+    protected static function cellValues(mixed $cells): array
     {
-        return \array_map(static fn (CellView $cell): mixed => $cell->vars['value'], $cells instanceof RowView ? $cells->cells : $cells);
+        return \array_map(static fn (CellView $cell): mixed => $cell->vars['value'], self::cells($cells));
     }
 
     /**

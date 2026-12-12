@@ -15,5 +15,8 @@ interface TableTypeExtensionInterface
      */
     public function getExtendedTypes(): iterable;
 
+    /**
+     * @param array<string, mixed> $options The resolved options
+     */
     public function buildTable(TableBuilder $builder, array $options): void;
 }

@@ -2,9 +2,12 @@
 
 namespace MichaelKaefer\Table;
 
+use MichaelKaefer\Table\TableType\TableType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
+ * @phpstan-import-type TableOptions from TableType
+ *
  * @internal
  */
 final readonly class TableBuilderFactory
@@ -13,6 +16,9 @@ final readonly class TableBuilderFactory
     {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function create(string $type, array $options = []): TableBuilder
     {
         $options = $this->resolve($this->tableRegistry->getTableType($type), $options);
@@ -24,6 +30,11 @@ final readonly class TableBuilderFactory
         return $builder;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return TableOptions
+     */
     private function resolve(ResolvedTableType $type, array $options): array
     {
         $resolver = new OptionsResolver();
@@ -35,9 +46,16 @@ final readonly class TableBuilderFactory
             }
         }
 
-        return $resolver->resolve($options);
+        // The resolver validated the options against the types of TableType and its children
+        /** @var TableOptions $options */
+        $options = $resolver->resolve($options);
+
+        return $options;
     }
 
+    /**
+     * @param TableOptions $options
+     */
     private function buildTable(TableBuilder $builder, ResolvedTableType $type, array $options): void
     {
         foreach (\array_reverse([$type, ...$type->getParents()]) as $type) {

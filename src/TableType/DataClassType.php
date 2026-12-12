@@ -8,6 +8,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class DataClassType extends AbstractTableType
 {
+    /**
+     * @param array<string, array{?string, array<string, mixed>}> $columns The type and the options of each column by name
+     * @param array<string, mixed>                                $options The default options of the table
+     */
     public function __construct(public string $dataClass, private readonly array $columns, private readonly array $options)
     {
     }
