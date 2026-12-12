@@ -192,6 +192,40 @@ $builder
     ->add('name', TextType::class, ['property_path' => '[name]']);
 ```
 
+## Sorting, filtering and pagination
+
+The component renders the rows of the iterable in the given order and does not sort, filter or paginate them.
+This is left to your app, which usually does it more efficiently in the database query anyway. Pass the result
+of the query, or a paginator that is iterable (for example from Pagerfanta or KnpPaginatorBundle), to
+`TableViewFactory`:
+
+```php
+public function __invoke(Request $request): Response
+{
+    // Only allow known columns, the value is used in the query
+    $sort = \in_array($request->query->get('sort'), ['id', 'title'], true) ? $request->query->get('sort') : 'id';
+    $page = \max(1, $request->query->getInt('page', 1));
+
+    $queryBuilder = $this->entityManager->getRepository(Book::class)
+        ->createQueryBuilder('book')
+        ->orderBy('book.'.$sort)
+        ->setFirstResult(($page - 1) * 20)
+        ->setMaxResults(20);
+
+    if ($request->query->has('title')) {
+        $queryBuilder->andWhere('book.title LIKE :title')->setParameter('title', '%'.$request->query->get('title').'%');
+    }
+
+    $tableView = $this->tableViewFactory->create($this->tableFactory->create(Book::class), $queryBuilder->getQuery()->toIterable());
+
+    return $this->render('books.html.twig', ['table' => $tableView, 'page' => $page]);
+}
+```
+
+The controls belong to the page, not to the table: render a filter form and pagination links around
+`{{ table(table) }}`. Controls inside the table, such as sort links in the head cells, are added with a column
+type extension and a custom theme, see [Head and foot cells](#head-and-foot-cells).
+
 ## Rendering other themes
 
 The themes passed to the `table()` function override the configured themes for one table:
@@ -406,7 +440,8 @@ final class SortableExtension extends AbstractColumnTypeExtension
 {%- endblock column_head -%}
 ```
 
-Sorting the data itself is up to your app, as the component only gets an iterable.
+Sorting the data itself is up to your app, as the component only gets an iterable (see
+[Sorting, filtering and pagination](#sorting-filtering-and-pagination)).
 
 ## Booleans
 
