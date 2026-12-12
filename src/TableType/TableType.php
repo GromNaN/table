@@ -26,7 +26,7 @@ final class TableType extends AbstractTableType
             ->setAllowedTypes('body_attr', ['array'])
             ->setAllowedTypes('foot_attr', ['array'])
             ->setAllowedTypes('data_class', ['null', 'string'])
-            ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to to derive labels.');
+            ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to derive labels.');
     }
 
     public function getParent(): ?string
