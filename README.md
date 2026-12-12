@@ -520,6 +520,37 @@ $builder = Tables::createTableFactoryBuilder()->setTranslator($translator);
 
 Plain string labels are not translated.
 
+## The `data_class` option
+
+Tables and columns have a `data_class` option holding the class of the rows. The component itself does not use
+it, but extensions can, for example to derive labels from the class. Tables defined with `#[AsTableType]` set it
+to their class, for both the table and its columns:
+
+```php
+$this->tableFactory->create(BookTableType::class, ['data_class' => Book::class]);
+```
+
+```php
+final class ClassLabelExtension extends AbstractColumnTypeExtension
+{
+    public function getExtendedTypes(): iterable
+    {
+        yield ColumnType::class;
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->addNormalizer('label', static function (Options $options, mixed $label): mixed {
+            if (null !== $label || null === $options['data_class']) {
+                return $label;
+            }
+
+            return (new \ReflectionClass($options['data_class']))->getShortName().'.'.$options['property_path'];
+        });
+    }
+}
+```
+
 ## Exceptions
 
 All exceptions thrown by this package implement `MichaelKaefer\Table\Exception\ExceptionInterface`. Errors while

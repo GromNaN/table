@@ -102,6 +102,23 @@ final class TableTypeTest extends TableIntegrationTestCase
         $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['foot']));
     }
 
+    public function testDataClassDefaultsToNull(): void
+    {
+        $this->assertNull($this->tableFactory->create(TableType::class)->options['data_class']);
+    }
+
+    public function testDataClass(): void
+    {
+        $this->assertSame(Person::class, $this->tableFactory->create(TableType::class, ['data_class' => Person::class])->options['data_class']);
+    }
+
+    public function testInvalidDataClass(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->tableFactory->create(TableType::class, ['data_class' => 1]);
+    }
+
     public function testUndefinedOption(): void
     {
         $this->expectException(UndefinedOptionsException::class);

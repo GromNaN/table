@@ -17,13 +17,16 @@ final class TableType extends AbstractTableType
                 'head_attr' => [],
                 'body_attr' => [],
                 'foot_attr' => [],
+                'data_class' => null,
             ])
             ->setAllowedTypes('head', ['boolean'])
             ->setAllowedTypes('foot', ['boolean'])
             ->setAllowedTypes('attr', ['array'])
             ->setAllowedTypes('head_attr', ['array'])
             ->setAllowedTypes('body_attr', ['array'])
-            ->setAllowedTypes('foot_attr', ['array']);
+            ->setAllowedTypes('foot_attr', ['array'])
+            ->setAllowedTypes('data_class', ['null', 'string'])
+            ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to to derive labels.');
     }
 
     public function getParent(): ?string

@@ -43,9 +43,10 @@ final class ColumnType extends AbstractColumnType
 
                 return $value;
             })
-            ->setInfo('attr', 'The HTML attributes of the body cells')
-            ->setInfo('label_attr', 'The HTML attributes of the head and foot cells')
-            ->setInfo('priority', 'The column rendering priority (higher priorities will be rendered first)');
+            ->setInfo('attr', 'The HTML attributes of the body cells.')
+            ->setInfo('label_attr', 'The HTML attributes of the head and foot cells.')
+            ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to to derive labels.')
+            ->setInfo('priority', 'The column rendering priority (higher priorities will be rendered first).');
     }
 
     public function getParent(): ?string
