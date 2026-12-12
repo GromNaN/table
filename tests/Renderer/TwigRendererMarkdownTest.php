@@ -82,7 +82,7 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         yield 'boolean falls back to text block' => [
             ['active', ColumnType\BooleanType::class, []],
             [new Person(active: true)],
-            'y',
+            '1',
         ];
         yield 'type without theme block falls back to column block' => [
             ['name', ColumnType\ColumnType::class, []],
@@ -152,8 +152,8 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $expected = <<<MARKDOWN
             | Name | Active \| &lt;yes&gt; |
             | --- | --- |
-            | foo | y |
-            | bar | n |
+            | foo | 1 |
+            | bar | 0 |
 
             MARKDOWN;
 

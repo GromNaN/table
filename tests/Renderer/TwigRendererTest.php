@@ -113,7 +113,7 @@ final class TwigRendererTest extends TableIntegrationTestCase
         yield 'boolean falls back to text block' => [
             ['active', ColumnType\BooleanType::class, []],
             [new Person(active: true)],
-            '<td>y</td>',
+            '<td>1</td>',
         ];
         yield 'type without theme block falls back to column block' => [
             ['name', ColumnType\ColumnType::class, []],
@@ -435,7 +435,7 @@ final class TwigRendererTest extends TableIntegrationTestCase
             ->add('active', ColumnType\BooleanType::class, [])
             ->getTable();
 
-        $this->assertTable('<table><tbody><tr><td><span>y</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
+        $this->assertTable('<table><tbody><tr><td><span>1</span></td></tr></tbody></table>', $table, [new Person(active: true)], ['custom_theme.html.twig', 'table.html.twig']);
     }
 
     public function testHeadAndFootBlocks(): void
@@ -448,7 +448,7 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable(
             '<table>'
             .'<thead><tr><th><a href="?sort=name">name</a></th><th><em>active</em></th></tr></thead>'
-            .'<tbody><tr><td>foo</td><td>y</td></tr></tbody>'
+            .'<tbody><tr><td>foo</td><td>1</td></tr></tbody>'
             .'<tfoot><tr><th>name (sortable)</th><th>active</th></tr></tfoot>'
             .'</table>',
             $table,

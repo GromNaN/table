@@ -70,7 +70,7 @@ final class AsTableTypePassTest extends TestCase
 
         $this->assertSame(['class' => 'articles'], $view->vars['attr']);
         $this->assertSame(['title_upper', 'published', 'Title', 'created'], \array_map(static fn ($cell) => $cell->vars['value'], $view->vars['head'][0]));
-        $this->assertSame(['FOO', 'y', 'foo', '2013-10-14'], \array_map(static fn ($cell) => $cell->vars['value'], $view->vars['body'][0]));
+        $this->assertSame(['FOO', '1', 'foo', '2013-10-14'], \array_map(static fn ($cell) => $cell->vars['value'], $view->vars['body'][0]));
     }
 
     public function testUntaggedServicesAreIgnored(): void

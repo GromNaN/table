@@ -9,6 +9,7 @@ final class CellView
      *
      * @var array{
      *     value: mixed,
+     *     data: mixed,
      *     attr: array,
      *     is_empty: bool,
      *     head: bool,
@@ -20,6 +21,8 @@ final class CellView
      */
     public array $vars = [
         'value' => null,
+        // The data of a body cell before the column type transformed it, e.g. the bool of a BooleanType cell
+        'data' => null,
         'attr' => [],
         // True if the data of a body cell is null
         'is_empty' => false,

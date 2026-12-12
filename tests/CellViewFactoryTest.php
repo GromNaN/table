@@ -105,4 +105,20 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
 
         $this->createHeadCellView(TextType::class, 'name', ['label' => new TranslatableLabel('label.name')]);
     }
+
+    public function testTranslatableValueWithoutTranslator(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('A value of the column "active" is translatable, but no translator is configured.');
+
+        $this->createCellViewFromRow(BooleanType::class, new Person(active: true), 'active', ['true_value' => new TranslatableLabel('yes')]);
+    }
+
+    public function testTranslatableEmptyValueWithoutTranslator(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The empty value of the column "name" is translatable, but no translator is configured.');
+
+        $this->createCellViewFromRow(TextType::class, new Person(), 'name', ['empty_value' => new TranslatableLabel('empty')]);
+    }
 }

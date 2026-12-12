@@ -388,6 +388,29 @@ final class SortableExtension extends AbstractColumnTypeExtension
 
 Sorting the data itself is up to your app, as the component only gets an iterable.
 
+## Booleans
+
+`BooleanType` renders `1` and `0` by default. Use the `true_value` and `false_value` options to render other
+strings, e.g. for all boolean columns of your app with a column type extension (see
+[Extending column types](#extending-column-types)) and translated (see
+[Translating labels and values](#translating-labels-and-values)):
+
+```php
+$resolver->setDefaults(['true_value' => t('yes'), 'false_value' => t('no')]);
+```
+
+## The untransformed data
+
+The variable `data` of a body cell holds its data before the column type transformed it, e.g. the bool of a
+`BooleanType` cell or the date of a `DateTimeType` cell. Themes and the `buildView()` methods of column types and
+extensions can use it, for example to render badges:
+
+```twig
+{%- block boolean_cell -%}
+    <span class="badge {{ data ? 'text-bg-success' : 'text-bg-secondary' }}">{{ value }}</span>
+{%- endblock boolean_cell -%}
+```
+
 ## Formatting dates
 
 `DateTimeType` formats dates with the PHP date format of the `format` option, which defaults to `Y-m-d H:i`
@@ -543,15 +566,18 @@ final class MoneyType extends AbstractColumnType
 }
 ```
 
-## Translating labels
+## Translating labels and values
 
-Labels implementing `TranslatableInterface` (e.g. `TranslatableMessage` or `t()`) are translated when the
-`TableView` is created, so every renderer and theme gets a string:
+Labels and values implementing `TranslatableInterface` (e.g. `TranslatableMessage` or `t()`) are translated when
+the `TableView` is created, so every renderer and theme gets a string. Values are translated after the column type
+transformed them, which includes the `true_value` and `false_value` of `BooleanType` and the `empty_value`:
 
 ```php
 use function Symfony\Component\Translation\t;
 
-$builder->add('title', TextType::class, ['label' => t('book.title', domain: 'tables')]);
+$builder
+    ->add('title', TextType::class, ['label' => t('book.title', domain: 'tables')])
+    ->add('published', BooleanType::class, ['true_value' => t('yes'), 'false_value' => t('no')]);
 ```
 
 The bundle uses the translator of your app automatically. Without the bundle pass a translator to the builder:
@@ -560,7 +586,7 @@ The bundle uses the translator of your app automatically. Without the bundle pas
 $builder = Tables::createTableFactoryBuilder()->setTranslator($translator);
 ```
 
-Plain string labels are not translated.
+Plain strings are not translated.
 
 ## The `data_class` option
 

@@ -56,6 +56,17 @@ final class ColumnTypeExtensionTest extends ColumnTypeTestCase
         $this->assertSame('active', $this->createCellView(BooleanType::class, true, ['true_value' => 'active'])->vars['value']);
     }
 
+    public function testBuildViewCanReadData(): void
+    {
+        $checked = $this->createCellView(BooleanType::class, true);
+        $unchecked = $this->createCellView(BooleanType::class, false);
+
+        $this->assertArrayHasKey('checked', $checked->vars);
+        $this->assertArrayHasKey('checked', $unchecked->vars);
+        $this->assertTrue($checked->vars['checked']);
+        $this->assertFalse($unchecked->vars['checked']);
+    }
+
     public function testTransformDataRunsAfterType(): void
     {
         $this->assertSame('foo!', $this->createCellView(TextType::class, 'foo')->vars['value']);

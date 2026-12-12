@@ -36,6 +36,7 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
         $this->assertSame('name', $view->vars['value']);
         $this->assertTrue($view->vars['head']);
         $this->assertSame('head', $view->vars['block_suffix']);
+        $this->assertNull($view->vars['data']);
         // Head cells have the block prefixes of the body cells of their column
         $this->assertSame($this->createCellView(static::TESTED_TYPE, $this->getValidData(), $this->getTestOptions())->vars['block_prefixes'], $view->vars['block_prefixes']);
     }
@@ -137,6 +138,34 @@ abstract class BaseColumnTypeTestCase extends ColumnTypeTestCase
 
         $this->assertEquals($this->expectedValue(), $view->vars['value']);
         $this->assertFalse($view->vars['is_empty']);
+    }
+
+    public function testTranslatableEmptyValue(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, null, ['empty_value' => new TranslatableLabel('empty', 'tables')] + $this->getTestOptions());
+
+        $this->assertSame('empty (tables, en)', $view->vars['value']);
+    }
+
+    public function testDataVar(): void
+    {
+        $view = $this->createCellView(static::TESTED_TYPE, $this->getValidData(), $this->getTestOptions());
+
+        $this->assertEquals($this->getValidData(), $view->vars['data']);
+    }
+
+    public function testDataVarAfterDataOptions(): void
+    {
+        $validData = $this->getValidData();
+
+        $view = $this->createCellView(static::TESTED_TYPE, null, ['transformer' => static fn (): mixed => $validData] + $this->getTestOptions());
+
+        $this->assertEquals($validData, $view->vars['data']);
+    }
+
+    public function testDataVarOfEmptyCell(): void
+    {
+        $this->assertNull($this->createCellView(static::TESTED_TYPE, null, $this->getTestOptions())->vars['data']);
     }
 
     public function testEmptyValueMustBeString(): void

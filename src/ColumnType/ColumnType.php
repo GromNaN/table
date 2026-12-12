@@ -37,7 +37,7 @@ final class ColumnType extends AbstractColumnType
             ->setAllowedTypes('priority', 'int')
             ->setAllowedTypes('data_class', ['string', 'null'])
             ->setAllowedTypes('transformer', ['null', 'callable'])
-            ->setAllowedTypes('empty_value', ['null', 'string'])
+            ->setAllowedTypes('empty_value', ['null', 'string', TranslatableInterface::class])
             ->setNormalizer('property_path', static function (Options $options, $value) {
                 if (\is_string($value)) {
                     return new PropertyPath($value);
@@ -48,7 +48,7 @@ final class ColumnType extends AbstractColumnType
             ->setInfo('attr', 'The HTML attributes of the body cells.')
             ->setInfo('label_attr', 'The HTML attributes of the head and foot cells.')
             ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to derive labels.')
-            ->setInfo('empty_value', 'The value of body cells whose data is null. The column type does not transform it.')
+            ->setInfo('empty_value', 'The value of body cells whose data is null. The column type does not transform it, but it is translated if it implements TranslatableInterface.')
             ->setInfo('priority', 'The column rendering priority (higher priorities will be rendered first).');
     }
 

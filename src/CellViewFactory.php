@@ -56,17 +56,18 @@ final readonly class CellViewFactory
             }
         }
 
-        $cellView = new CellView();
+        $value = self::applyDataOptions($value, $options);
+
+        // The build methods can read the untransformed data, e.g. to add variables for themes
+        $cellView = new CellView(['data' => $value]);
 
         self::callBuildMethods($columnType, 'buildView', $cellView, $options);
 
-        $value = self::applyDataOptions($value, $options);
-
         if (null === $value) {
-            $cellView->vars['value'] = $options['empty_value'];
+            $cellView->vars['value'] = $this->translate($options['empty_value'], 'The empty value', $column->name);
             $cellView->vars['is_empty'] = true;
         } else {
-            $cellView->vars['value'] = $this->transformData($columnType, $value, $options, $context);
+            $cellView->vars['value'] = $this->translate($this->transformData($columnType, $value, $options, $context), 'A value', $column->name);
             $cellView->vars['is_empty'] = false;
         }
 
@@ -111,17 +112,26 @@ final readonly class CellViewFactory
 
     private function label(ResolvedColumn $column): string|int|null
     {
-        $label = $column->options['label'] ?? $column->name;
+        return $this->translate($column->options['label'] ?? $column->name, 'The label', $column->name);
+    }
 
-        if (!$label instanceof TranslatableInterface) {
-            return $label;
+    /**
+     * Translates labels and values implementing TranslatableInterface, e.g. the
+     * "true_value" of BooleanType. Other values are returned unchanged.
+     *
+     * @param string $subject Describes the value in the exception message, e.g. "The label"
+     */
+    private function translate(mixed $value, string $subject, string|int|null $columnName): mixed
+    {
+        if (!$value instanceof TranslatableInterface) {
+            return $value;
         }
 
         if (null === $this->translator) {
-            throw new LogicException(\sprintf('The label of the column "%s" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', $column->name, self::class, TableFactoryBuilder::class));
+            throw new LogicException(\sprintf('%s of the column "%s" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', $subject, $columnName, self::class, TableFactoryBuilder::class));
         }
 
-        return $label->trans($this->translator);
+        return $value->trans($this->translator);
     }
 
     private function propertyPath(string|int|null $name, array $options): ?PropertyPathInterface

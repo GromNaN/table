@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\Tests\ColumnType;
 
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Tests\BaseColumnTypeTestCase;
+use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TextTypeTest extends BaseColumnTypeTestCase
@@ -34,5 +35,12 @@ final class TextTypeTest extends BaseColumnTypeTestCase
         yield [''];
         yield ['foo'];
         yield [1];
+    }
+
+    public function testTranslatableValue(): void
+    {
+        $view = $this->createCellView(self::TESTED_TYPE, new TranslatableLabel('status.active', 'tables'));
+
+        $this->assertSame('status.active (tables, en)', $view->vars['value']);
     }
 }
