@@ -62,10 +62,10 @@ final readonly class CellViewFactory
         self::callBuildMethods($columnType, 'buildView', $cellView, $options);
 
         if (null === $value) {
-            $cellView->vars['value'] = $this->translate($options['empty_value'], 'The empty value', $column->name);
+            $cellView->vars['value'] = $this->translate($options['empty_value'], \sprintf('The empty value of the column "%s"', $column->name));
             $cellView->vars['is_empty'] = true;
         } else {
-            $cellView->vars['value'] = $this->translate($this->transformData($columnType, $value, $options, $context), 'A value', $column->name);
+            $cellView->vars['value'] = $this->translate($this->transformData($columnType, $value, $options, $context), \sprintf('A value of the column "%s"', $column->name));
             $cellView->vars['is_empty'] = false;
         }
 
@@ -110,23 +110,23 @@ final readonly class CellViewFactory
 
     private function label(ResolvedColumn $column): string|int|null
     {
-        return $this->translate($column->options['label'] ?? $column->name, 'The label', $column->name);
+        return $this->translate($column->options['label'] ?? $column->name, \sprintf('The label of the column "%s"', $column->name));
     }
 
     /**
      * Translates labels and values implementing TranslatableInterface, e.g. the
      * "true_value" of BooleanType. Other values are returned unchanged.
      *
-     * @param string $subject Describes the value in the exception message, e.g. "The label"
+     * @param string $subject Describes the value in the exception message, e.g. 'The label of the column "name"'
      */
-    private function translate(mixed $value, string $subject, string|int|null $columnName): mixed
+    public function translate(mixed $value, string $subject): mixed
     {
         if (!$value instanceof TranslatableInterface) {
             return $value;
         }
 
         if (null === $this->translator) {
-            throw new LogicException(\sprintf('%s of the column "%s" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', $subject, $columnName, self::class, TableFactoryBuilder::class));
+            throw new LogicException(\sprintf('%s is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', $subject, self::class, TableFactoryBuilder::class));
         }
 
         return $value->trans($this->translator);

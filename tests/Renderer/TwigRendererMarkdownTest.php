@@ -169,6 +169,36 @@ final class TwigRendererMarkdownTest extends TableIntegrationTestCase
         $this->assertMarkdown("| Name |\n| --- |\n", $table, []);
     }
 
+    public function testEmptyMessage(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['empty_message' => "No | <rows>\nfound"])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->add('active', ColumnType\BooleanType::class, ['label' => 'Active'])
+            ->add('id', ColumnType\TextType::class, ['label' => 'Id'])
+            ->getTable();
+
+        $this->assertMarkdown("| Name | Active | Id |\n| --- | --- | --- |\n| No \\| &lt;rows&gt;<br>found |  |  |\n", $table, []);
+    }
+
+    public function testEmptyMessageWithOneColumn(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['empty_message' => 'No rows'])
+            ->add('name', ColumnType\TextType::class, ['label' => 'Name'])
+            ->getTable();
+
+        $this->assertMarkdown("| Name |\n| --- |\n| No rows |\n", $table, []);
+    }
+
+    public function testEmptyMessageWithoutHead(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'empty_message' => 'No rows'])
+            ->add('name', ColumnType\TextType::class)
+            ->add('active', ColumnType\BooleanType::class)
+            ->getTable();
+
+        $this->assertMarkdown("|   |   |\n| --- | --- |\n| No rows |  |\n", $table, []);
+    }
+
     public function testEmptyCells(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class)

@@ -14,9 +14,20 @@
 
 {%- block table_body -%}
     <tbody{%- with { attr: body_attr } %}{{ block('attributes') }}{% endwith %}>
-        {%- with { rows: body } %}{{- block('rows') -}}{% endwith -%}
+        {%- if body is empty -%}
+            {{- block('empty_table') -}}
+        {%- else -%}
+            {%- with { rows: body } %}{{- block('rows') -}}{% endwith -%}
+        {%- endif -%}
     </tbody>
 {%- endblock table_body -%}
+
+{#- Rendered inside <tbody> if the table has no rows. -#}
+{%- block empty_table -%}
+    {%- if empty_message is not null -%}
+        <tr><td colspan="{{ columns }}">{{ empty_message }}</td></tr>
+    {%- endif -%}
+{%- endblock empty_table -%}
 
 {%- block table_foot -%}
     <tfoot{% with { attr: foot_attr } %}{{ block('attributes') }}{% endwith %}>

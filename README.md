@@ -255,6 +255,7 @@ The theme `@MichaelKaeferTable/table.md.twig` renders a table as GitHub Flavored
   replaced by `<br>`
 - Without a head an empty header row is rendered, as Markdown requires one
 - Foot rows are appended as normal rows
+- The `empty_message` is rendered in the first cell of a row, as Markdown has no `colspan`
 - Nested tables are flattened: cells are separated by `, ` and rows by `; `
 - HTML attributes (`attr`, `label_attr`, ...) are ignored
 
@@ -566,6 +567,28 @@ Empty cells of all column types are rendered with the block `empty_cell`, which 
 {%- endblock empty_cell -%}
 ```
 
+## Empty tables
+
+Without rows only an empty `<tbody>` is rendered. The `empty_message` option renders a row with one cell spanning
+all columns instead:
+
+```php
+$this->tableFactory->create(BookTableType::class, ['empty_message' => 'No books found.']);
+```
+
+```html
+<tbody><tr><td colspan="2">No books found.</td></tr></tbody>
+```
+
+The row is rendered with the block `empty_table`, which is used for every table without rows, even without the
+option. The number of columns is available as `columns`:
+
+```twig
+{%- block empty_table -%}
+    <tr><td colspan="{{ columns }}" class="text-center text-muted">{{ empty_message|default('Nothing found.') }}</td></tr>
+{%- endblock empty_table -%}
+```
+
 ## Extending table types
 
 Table type extensions allow to add columns to one or multiple tables:
@@ -681,9 +704,9 @@ final class MoneyType extends AbstractColumnType
 
 ## Translating labels and values
 
-Labels and values implementing `TranslatableInterface` (e.g. `TranslatableMessage` or `t()`) are translated when
-the `TableView` is created, so every renderer and theme gets a string. Values are translated after the column type
-transformed them, which includes the `true_value` and `false_value` of `BooleanType` and the `empty_value`:
+Labels, values and the `empty_message` implementing `TranslatableInterface` (e.g. `TranslatableMessage` or `t()`)
+are translated when the `TableView` is created, so every renderer and theme gets a string. Values are translated
+after the column type transformed them, which includes the `true_value` and `false_value` of `BooleanType` and the `empty_value`:
 
 ```php
 use function Symfony\Component\Translation\t;

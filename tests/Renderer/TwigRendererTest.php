@@ -323,6 +323,56 @@ final class TwigRendererTest extends TableIntegrationTestCase
         $this->assertTable($expected, $table, []);
     }
 
+    public function testEmptyMessage(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['empty_message' => 'No <rows>'])
+            ->add('name', ColumnType\TextType::class)
+            ->add('active', ColumnType\BooleanType::class)
+            ->getTable();
+
+        $this->assertTable(
+            '<table><thead><tr><th>name</th><th>active</th></tr></thead><tbody><tr><td colspan="2">No &lt;rows&gt;</td></tr></tbody></table>',
+            $table,
+            [],
+        );
+    }
+
+    public function testEmptyMessageIsNotRenderedWithRows(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'empty_message' => 'No rows'])
+            ->add('name', ColumnType\TextType::class)
+            ->getTable();
+
+        $this->assertTable('<table><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')]);
+    }
+
+    public function testEmptyTableBlockCanBeOverridden(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('name', ColumnType\TextType::class)
+            ->getTable();
+
+        $this->assertTable(
+            '<table><tbody><tr><td colspan="1" class="empty">Nothing found</td></tr></tbody></table>',
+            $table,
+            [],
+            ['custom_theme.html.twig', 'table.html.twig'],
+        );
+    }
+
+    public function testEmptyMessageOfNestedTable(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('[children]', ColumnType\TableType::class, ['table_type' => EventRegistrationsTableType::class, 'table_options' => ['head' => false, 'empty_message' => 'none']])
+            ->getTable();
+
+        $this->assertTable(
+            '<table><tbody><tr><td><table><tbody><tr><td colspan="2">none</td></tr></tbody></table></td></tr></tbody></table>',
+            $table,
+            [['children' => []]],
+        );
+    }
+
     public function testEmptyCellsAreRenderedWithEmptyCellBlock(): void
     {
         $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
@@ -517,6 +567,16 @@ final class TwigRendererTest extends TableIntegrationTestCase
             ->getTable();
 
         $this->assertTable('<table class="foo table" id="bar"><tbody><tr><td>foo</td></tr></tbody></table>', $table, [new Person(name: 'foo')], [$theme]);
+    }
+
+    #[DataProvider('bootstrapThemes')]
+    public function testBootstrapThemeRendersEmptyMessage(string $theme): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false, 'empty_message' => 'No rows'])
+            ->add('name', ColumnType\TextType::class, [])
+            ->getTable();
+
+        $this->assertTable('<table class="table"><tbody><tr><td colspan="1">No rows</td></tr></tbody></table>', $table, [], [$theme]);
     }
 
     #[DataProvider('bootstrapThemes')]

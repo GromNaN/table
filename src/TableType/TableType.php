@@ -4,6 +4,7 @@ namespace MichaelKaefer\Table\TableType;
 
 use MichaelKaefer\Table\AbstractTableType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class TableType extends AbstractTableType
 {
@@ -18,6 +19,7 @@ final class TableType extends AbstractTableType
                 'body_attr' => [],
                 'foot_attr' => [],
                 'row_attr' => [],
+                'empty_message' => null,
                 'data_class' => null,
             ])
             ->setAllowedTypes('head', ['boolean'])
@@ -27,8 +29,10 @@ final class TableType extends AbstractTableType
             ->setAllowedTypes('body_attr', ['array'])
             ->setAllowedTypes('foot_attr', ['array'])
             ->setAllowedTypes('row_attr', ['array', 'callable'])
+            ->setAllowedTypes('empty_message', ['null', 'string', TranslatableInterface::class])
             ->setAllowedTypes('data_class', ['null', 'string'])
             ->setInfo('row_attr', 'The HTML attributes of the body rows, or a callable(mixed $row, mixed $key): array returning them per row.')
+            ->setInfo('empty_message', 'The message rendered if the table has no rows. It is translated if it implements TranslatableInterface.')
             ->setInfo('data_class', 'The class of the rows. Can be used by extensions, for example to derive labels.');
     }
 

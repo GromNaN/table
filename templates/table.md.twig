@@ -1,8 +1,7 @@
 {#- Renders a table as GitHub Flavored Markdown. Values are HTML escaped, as Markdown is usually rendered to HTML. -#}
 
 {%- block table -%}
-    {%- set columns = ((head is not empty ? head : body)|first|default([]))|length -%}
-    {%- if columns > 0 -%}
+    {%- if columns > 0 and (head is not empty or body is not empty or empty_message is not null) -%}
         {{- block('table_head') -}}
         {{- block('table_body') -}}
         {%- if foot is not empty -%}{{- block('table_foot') -}}{%- endif -%}
@@ -23,8 +22,23 @@
 {%- endblock table_head -%}
 
 {%- block table_body -%}
-    {%- with { rows: body } -%}{{- block('rows') -}}{%- endwith -%}
+    {%- if body is empty -%}
+        {{- block('empty_table') -}}
+    {%- else -%}
+        {%- with { rows: body } -%}{{- block('rows') -}}{%- endwith -%}
+    {%- endif -%}
 {%- endblock table_body -%}
+
+{#- Markdown has no colspan: the message is rendered in the first cell of a row. -#}
+{%- block empty_table -%}
+    {%- if empty_message is not null -%}
+        |{{ ' ' }}
+        {%- apply replace({'|': '\\|', "\r\n": '<br>', "\r": '<br>', "\n": '<br>'})|raw -%}
+            {{- empty_message -}}
+        {%- endapply -%}
+        {{ ' ' }}|{% if columns > 1 %}{% for i in 2..columns %}  |{% endfor %}{% endif %}{{ "\n" }}
+    {%- endif -%}
+{%- endblock empty_table -%}
 
 {#- Markdown has no footer: foot rows are appended as normal rows. -#}
 {%- block table_foot -%}

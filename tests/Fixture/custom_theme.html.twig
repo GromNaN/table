@@ -1,3 +1,7 @@
 {%- block text_cell -%}
     <span>{{ value }}</span>
 {%- endblock text_cell -%}
+
+{%- block empty_table -%}
+    <tr><td colspan="{{ columns }}" class="empty">Nothing found</td></tr>
+{%- endblock empty_table -%}

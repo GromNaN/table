@@ -20,6 +20,8 @@ final readonly class TableViewFactory
             'head_attr' => $table->options['head_attr'],
             'body_attr' => $table->options['body_attr'],
             'foot_attr' => $table->options['foot_attr'],
+            'columns' => \count($columns),
+            'empty_message' => $this->cellViewFactory->translate($table->options['empty_message'], 'The empty message of the table'),
             'head' => $table->options['head'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createHeadCell(...))] : [],
             'body' => $this->createBodyRows($columns, $iterable, $table->options['row_attr'], new CellContext($this->cellViewFactory, $this->tableFactory, $this)),
             'foot' => $table->options['foot'] ? [$this->createLabelRow($columns, $this->cellViewFactory->createFootCell(...))] : [],

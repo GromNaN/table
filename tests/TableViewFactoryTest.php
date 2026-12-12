@@ -10,6 +10,7 @@ use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\CellException;
+use MichaelKaefer\Table\Exception\LogicException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\RowView;
 use MichaelKaefer\Table\TableBuilder;
@@ -17,6 +18,8 @@ use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\TableViewFactory;
 use MichaelKaefer\Table\Test\TableIntegrationTestCase;
+use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
+use MichaelKaefer\Table\Tests\Fixture\Translator;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -305,5 +308,34 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
 
         $this->assertSame([], $view->vars['body'][0]->vars['attr']);
         $this->assertSame(['class' => 'nested'], $view->vars['body'][0][0]->vars['value']->vars['body'][0]->vars['attr']);
+    }
+
+    public function testColumnsCountsColumnsWithoutHead(): void
+    {
+        $table = $this->tableFactory->createBuilder(TableType::class, ['head' => false])
+            ->add('[a]', TextType::class)
+            ->add('[b]', TextType::class)
+            ->getTable();
+
+        $this->assertSame(2, $this->tableViewFactory->create($table, [])->vars['columns']);
+    }
+
+    public function testEmptyMessageIsTranslated(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['empty_message' => new TranslatableLabel('table.empty', 'tables')]);
+
+        $view = Tables::createTableFactoryBuilder()->setTranslator(new Translator())->getTableViewFactory()->create($table, []);
+
+        $this->assertSame('table.empty (tables, en)', $view->vars['empty_message']);
+    }
+
+    public function testTranslatableEmptyMessageWithoutTranslator(): void
+    {
+        $table = $this->tableFactory->create(TableType::class, ['empty_message' => new TranslatableLabel('table.empty')]);
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The empty message of the table is translatable, but no translator is configured.');
+
+        Tables::createTableFactoryBuilder()->getTableViewFactory()->create($table, []);
     }
 }

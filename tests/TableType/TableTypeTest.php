@@ -20,6 +20,8 @@ final class TableTypeTest extends TableIntegrationTestCase
         $this->assertSame([], $view->vars['head_attr']);
         $this->assertSame([], $view->vars['body_attr']);
         $this->assertSame([], $view->vars['foot_attr']);
+        $this->assertSame(2, $view->vars['columns']);
+        $this->assertNull($view->vars['empty_message']);
         $this->assertSame([['id', 'name']], self::rowValues($view->vars['head']));
         $this->assertSame([[1, 'Person 1']], self::rowValues($view->vars['body']));
         $this->assertSame([], $view->vars['foot']);
@@ -100,6 +102,18 @@ final class TableTypeTest extends TableIntegrationTestCase
         $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['head']));
         $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['body']));
         $this->assertSame([['b', 'd', 'a', 'e', 'c']], self::rowValues($view->vars['foot']));
+    }
+
+    public function testEmptyMessage(): void
+    {
+        $this->assertSame('No rows', $this->createView([], ['empty_message' => 'No rows'])->vars['empty_message']);
+    }
+
+    public function testInvalidEmptyMessage(): void
+    {
+        $this->expectException(InvalidOptionsException::class);
+
+        $this->createView([], ['empty_message' => 1]);
     }
 
     public function testDataClassDefaultsToNull(): void
