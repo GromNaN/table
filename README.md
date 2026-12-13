@@ -20,6 +20,8 @@ Without Symfony install only the component (see [Usage without Symfony](#usage-w
 The package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
 
 Patch releases and minor releases never break backward compatibility. Features are deprecated first and removed in the next major release.
+Deprecations trigger an `E_USER_DEPRECATED` notice via [symfony/deprecation-contracts](https://github.com/symfony/deprecation-contracts),
+which e.g. the Symfony profiler and PHPUnit report.
 
 ## Quick start
 
@@ -66,8 +68,8 @@ Then create a `TableView` object and pass it to Twig:
 namespace App\Controller;
 
 use App\Entity\Book;
-use MichaelKaefer\Table\TableFactory;
-use MichaelKaefer\Table\TableViewFactory;
+use MichaelKaefer\Table\TableFactoryInterface;
+use MichaelKaefer\Table\TableViewFactoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -75,8 +77,8 @@ final class BooksController extends AbstractController
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly TableFactory $tableFactory,
-        private readonly TableViewFactory $tableViewFactory,
+        private readonly TableFactoryInterface $tableFactory,
+        private readonly TableViewFactoryInterface $tableViewFactory,
     ) {
     }
 

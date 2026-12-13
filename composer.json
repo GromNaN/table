@@ -15,7 +15,8 @@
         "symfony/options-resolver": "^8.1",
         "symfony/property-access": "^8.1",
         "symfony/string": "^8.1",
-        "psr/container": "^2.0"
+        "psr/container": "^2.0",
+        "symfony/deprecation-contracts": "^3.6"
     },
     "suggest": {
         "ext-intl": "To format dates and numbers locale aware with the date_format and time_format options of DateTimeType and the locale_aware option of NumberType",
