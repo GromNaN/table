@@ -270,6 +270,47 @@ The theme `@MichaelKaeferTable/table.md.twig` renders a table as GitHub Flavored
 - Nested tables are flattened: cells are separated by `, ` and rows by `; `
 - HTML attributes (`attr`, `label_attr`, ...) are ignored
 
+## Rendering in the console
+
+The `ConsoleRenderer` renders a table with the table helper of the [Console component](https://symfony.com/doc/current/components/console/helpers/table.html),
+without Twig. It requires `symfony/console`:
+
+    composer require symfony/console
+
+```php
+use MichaelKaefer\Table\Renderer\ConsoleRenderer;
+
+$output->write(new ConsoleRenderer()->render($tableView));
+```
+
+```
++----+----------------+
+| id | title          |
++----+----------------+
+| 1  | My first book  |
+| 2  | My second book |
++----+----------------+
+```
+
+The constructor takes a style of the table helper, e.g. `'box'` or `'compact'`, and whether the returned string
+contains ANSI escape sequences (`decorated`, default `false`). To change the table helper or to render directly to
+the output of a command, use `createTable()`:
+
+```php
+new ConsoleRenderer()->createTable($tableView, $output)
+    ->setColumnMaxWidth(1, 40)
+    ->render();
+```
+
+- Values are escaped, so that `<info>` in a value is not interpreted as a style of the console
+- Line breaks are kept, as the table helper supports multi-line cells
+- Foot rows are rendered below a separator
+- The `empty_message` spans all columns
+- Nested tables are rendered as tables in the cell
+- Head cells in the body or foot (`'head' => true`) are bold
+- HTML attributes (`attr`, `label_attr`, ...) and the row attributes are ignored
+- Themes are not supported: passing themes to `render()` throws an `InvalidArgumentException`
+
 ## Creating a custom theme
 
 The component provides four themes. Your app configures which should be used in `config/packages/michael_kaefer_table.yaml`:
