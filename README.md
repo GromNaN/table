@@ -6,7 +6,7 @@ An extensible component for rendering tables.
 
 ## Installation
 
-In Symfony apps install the bundle, which registers the factories, the column types, the type guesser, the
+In Symfony apps install [table-bundle](https://github.com/michaelKaefer/table-bundle), which registers the factories, the column types, the type guesser, the
 Twig extension and the templates, and autoconfigures your own types, extensions and guessers:
 
     composer require michaelkaefer/table-bundle
@@ -17,11 +17,7 @@ Without Symfony install only the component (see [Usage without Symfony](#usage-w
 
 ## Backward compatibility promise
 
-The package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
-
-Patch releases and minor releases never break backward compatibility. Features are deprecated first and removed in the next major release.
-Deprecations trigger an `E_USER_DEPRECATED` notice via [symfony/deprecation-contracts](https://github.com/symfony/deprecation-contracts),
-which e.g. the Symfony profiler and PHPUnit report.
+The package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Patch releases and minor releases never break backward compatibility. Features are deprecated first and removed in the next major release.
 
 ## Quick start
 
