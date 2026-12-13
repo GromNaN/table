@@ -32,8 +32,6 @@ final class TableType extends AbstractColumnType
             throw new UnexpectedTypeException(\sprintf('Could not build cell view for value of type "%s". Expected an iterable of rows.', \get_debug_type($data)));
         }
 
-        $table = $context->tableFactory->create($options['table_type'], $options['table_options']);
-
-        return $context->tableViewFactory->create($table, $data);
+        return $context->createTableView($options['table_type'], $options['table_options'], $data);
     }
 }

@@ -36,16 +36,6 @@ final class CollectionType extends AbstractColumnType
             throw new UnexpectedTypeException(\sprintf('The given value is not iterable. Value is of type %s.', \get_debug_type($data)));
         }
 
-        // The options of the entries are resolved once for all entries. Entries
-        // have no name, so each entry is used as a whole unless the entry
-        // options set "property_path" or "getter".
-        $entry = $context->cellViewFactory->resolveColumn(null, $options['entry_type'], $options['entry_options']);
-
-        $cellViews = [];
-        foreach ($data as $d) {
-            $cellViews[] = $context->cellViewFactory->createCell($entry, $d, $context);
-        }
-
-        return $cellViews;
+        return $context->createCellViews($options['entry_type'], $options['entry_options'], $data);
     }
 }
