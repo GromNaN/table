@@ -42,9 +42,9 @@ final class TableFactoryBuilder
 
     private ?TableRegistry $tableRegistry = null;
 
-    private ?TableFactory $tableFactory = null;
+    private ?TableFactoryInterface $tableFactory = null;
 
-    private ?TableViewFactory $tableViewFactory = null;
+    private ?TableViewFactoryInterface $tableViewFactory = null;
 
     public function addTableType(TableTypeInterface $type, ?string $name = null): self
     {
@@ -155,12 +155,12 @@ final class TableFactoryBuilder
         return $this->reset();
     }
 
-    public function getTableFactory(): TableFactory
+    public function getTableFactory(): TableFactoryInterface
     {
         return $this->tableFactory ??= new TableFactory(new TableBuilderFactory($this->getTableRegistry()));
     }
 
-    public function getTableViewFactory(): TableViewFactory
+    public function getTableViewFactory(): TableViewFactoryInterface
     {
         return $this->tableViewFactory ??= new TableViewFactory(
             new CellViewFactory($this->accessor ?? self::createDefaultAccessor(), $this->getTableRegistry(), $this->translator),

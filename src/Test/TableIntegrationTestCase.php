@@ -6,20 +6,20 @@ use MichaelKaefer\Table\CellView;
 use MichaelKaefer\Table\ColumnTypeExtensionInterface;
 use MichaelKaefer\Table\ColumnTypeInterface;
 use MichaelKaefer\Table\RowView;
-use MichaelKaefer\Table\TableFactory;
+use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableTypeExtensionInterface;
 use MichaelKaefer\Table\TableTypeInterface;
 use MichaelKaefer\Table\TableView;
-use MichaelKaefer\Table\TableViewFactory;
+use MichaelKaefer\Table\TableViewFactoryInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class TableIntegrationTestCase extends TestCase
 {
-    protected TableFactory $tableFactory;
+    protected TableFactoryInterface $tableFactory;
 
-    protected TableViewFactory $tableViewFactory;
+    protected TableViewFactoryInterface $tableViewFactory;
 
     protected function setUp(): void
     {

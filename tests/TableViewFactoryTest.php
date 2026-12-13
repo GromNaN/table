@@ -17,7 +17,7 @@ use MichaelKaefer\Table\TableBuilder;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\TableView;
-use MichaelKaefer\Table\TableViewFactory;
+use MichaelKaefer\Table\TableViewFactoryInterface;
 use MichaelKaefer\Table\Test\TableIntegrationTestCase;
 use MichaelKaefer\Table\Tests\Fixture\TranslatableLabel;
 use MichaelKaefer\Table\Tests\Fixture\Translator;
@@ -264,7 +264,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         }
     }
 
-    private function createTableViewFactory(AbstractColumnType $columnType): TableViewFactory
+    private function createTableViewFactory(AbstractColumnType $columnType): TableViewFactoryInterface
     {
         return Tables::createTableFactoryBuilder()
             ->addColumnType($columnType)

@@ -2,7 +2,7 @@
 
 namespace MichaelKaefer\Table;
 
-final readonly class TableFactory
+final readonly class TableFactory implements TableFactoryInterface
 {
     public function __construct(private TableBuilderFactory $tableBuilderFactory)
     {

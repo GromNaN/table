@@ -9,9 +9,9 @@ use MichaelKaefer\Table\TableType\TableType;
 /**
  * @phpstan-import-type TableOptions from TableType
  */
-final readonly class TableViewFactory
+final readonly class TableViewFactory implements TableViewFactoryInterface
 {
-    public function __construct(private CellViewFactory $cellViewFactory, private TableFactory $tableFactory)
+    public function __construct(private CellViewFactory $cellViewFactory, private TableFactoryInterface $tableFactory)
     {
     }
 

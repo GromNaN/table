@@ -14,8 +14,8 @@ final readonly class CellContext
      */
     public function __construct(
         private CellViewFactory $cellViewFactory,
-        private TableFactory $tableFactory,
-        private TableViewFactory $tableViewFactory,
+        private TableFactoryInterface $tableFactory,
+        private TableViewFactoryInterface $tableViewFactory,
     ) {
     }
 
