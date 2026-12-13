@@ -15,6 +15,12 @@ Without Symfony install only the component (see [Usage without Symfony](#usage-w
 
     composer require michaelkaefer/table
 
+## Backward compatibility promise
+
+The package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+
+Patch releases and minor releases never break backward compatibility. Features are deprecated first and removed in the next major release.
+
 ## Quick start
 
 You can use attributes for any PHP object to configure the table:
