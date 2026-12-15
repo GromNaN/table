@@ -117,6 +117,34 @@ The result will be:
 </table>
 ```
 
+## Attributes
+
+`#[AsTableType]` turns a class into a table type named after the class. Its arguments are:
+
+- `options` - the default options of the table, e.g. `#[AsTableType(['empty_message' => 'No books found.'])]`
+- `columns` - additional `#[TableColumn]` columns that are not a property of the class; they need a `name`
+
+`#[TableColumn]` adds a column for a property. Its arguments are:
+
+- `type` - the column type, guessed if omitted (see [Type guessing](#type-guessing))
+- `options` - the options of the column, see [Options](#options); `property_path` is set to the property and
+  cannot be changed
+- `name` - the name of the column, defaults to the name of the property
+
+```php
+#[AsTableType(
+    options: ['empty_message' => 'No books found.'],
+    columns: [new TableColumn(LinkType::class, ['label' => 'Show'], name: 'show')],
+)]
+final class Book
+{
+    #[TableColumn(name: 'published', options: ['label' => 'Published at'])]
+    public \DateTimeImmutable $publishedAt;
+}
+```
+
+The columns of `columns` come first, then the properties in their order. Use the `priority` option to change it.
+
 ## Usage without Symfony
 
 Without the bundle, create the factories with `Tables` (similar to `Forms` in Symfony Forms). Types without
@@ -133,6 +161,30 @@ $builder = Tables::createTableFactoryBuilder()
 $tableConfig = $builder->getTableFactory()->create(BookTableType::class);
 $tableView = $builder->getTableViewFactory()->create($tableConfig, $iterable);
 ```
+
+Table types are looked up by their class. To register a type under another name, pass the name as the second
+argument, e.g. `->addTableType(new DataClassType(Book::class, $columns, []), Book::class)`.
+
+To render with Twig, register the templates under the namespace `MichaelKaeferTable` and add the Twig extension
+with a `TwigRenderer`, which gets the themes to use:
+
+```php
+use MichaelKaefer\Table\Renderer\TwigRenderer;
+use MichaelKaefer\Table\Twig\TableExtension;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
+$loader = new FilesystemLoader('templates');
+$loader->addPath('vendor/michaelkaefer/table/templates', 'MichaelKaeferTable');
+
+$twig = new Environment($loader);
+$twig->addExtension(new TableExtension(new TwigRenderer($twig, ['@MichaelKaeferTable/table.html.twig'])));
+
+echo $twig->render('books.html.twig', ['table' => $tableView]);
+```
+
+The attribute `#[AsTableType]` is read by a compiler pass of the bundle and therefore only works with Symfony.
+Without it use a table type class.
 
 ## Table types
 
@@ -199,6 +251,85 @@ an explicit `property_path`:
 $builder
     ->add('id', TextType::class, ['property_path' => '[id]'])
     ->add('name', TextType::class, ['property_path' => '[name]']);
+```
+
+## Options
+
+### Table options
+
+| Option          | Default | Description                                                                                       |
+|-----------------|---------|---------------------------------------------------------------------------------------------------|
+| `head`          | `true`  | Whether a head row with the labels is rendered                                                    |
+| `foot`          | `false` | Whether a foot row with the labels is rendered                                                    |
+| `attr`          | `[]`    | The HTML attributes of the table                                                                  |
+| `head_attr`     | `[]`    | The HTML attributes of `<thead>`                                                                  |
+| `body_attr`     | `[]`    | The HTML attributes of `<tbody>`                                                                  |
+| `foot_attr`     | `[]`    | The HTML attributes of `<tfoot>`                                                                  |
+| `row_attr`      | `[]`    | The HTML attributes of the body rows, see [Row attributes](#row-attributes)                       |
+| `empty_message` | `null`  | The message rendered if the table has no rows, see [Empty tables](#empty-tables)                 |
+| `data_class`    | `null`  | The class of the rows, see [The `data_class` option](#the-data_class-option)                      |
+
+### Column options
+
+All column types have these options:
+
+| Option          | Default | Description                                                                                       |
+|-----------------|---------|---------------------------------------------------------------------------------------------------|
+| `label`         | `null`  | The label in the head and foot, defaults to the name of the column                                |
+| `label_attr`    | `[]`    | The HTML attributes of the head and foot cells                                                    |
+| `attr`          | `[]`    | The HTML attributes of the body cells                                                             |
+| `head`          | `false` | Renders the body cells as head cells (`<th>`), e.g. for a first column naming the row             |
+| `property_path` | `null`  | The path to read the data from the row, defaults to the name of the column; `false` passes the whole row |
+| `getter`        | `null`  | A callable receiving the row and returning the data, used instead of `property_path`              |
+| `data`          | `null`  | A fixed value used as data instead of the value read from the row                                 |
+| `transformer`   | `null`  | A callable receiving the data and returning the data, applied before the column type transforms it |
+| `empty_value`   | `null`  | The value of cells whose data is `null`, see [Empty cells](#empty-cells)                          |
+| `priority`      | `0`     | Columns with a higher priority are rendered first, columns with equal priority keep their order   |
+| `data_class`    | `null`  | The class of the rows, see [The `data_class` option](#the-data_class-option)                      |
+
+```php
+$builder
+    ->add('author', TextType::class, ['getter' => static fn (Book $book): string => $book->getAuthor()->getFullName()])
+    ->add('title', TextType::class, ['transformer' => \strtoupper(...)])
+    ->add('type', TextType::class, ['data' => 'Book'])
+    ->add('isbn', TextType::class, ['head' => true, 'priority' => 10]);
+```
+
+If neither the property path nor the getter can be read, the whole row is the data. This allows columns that
+need the whole row, e.g. a link to it, but also means that a typo in a column name silently passes the whole row.
+
+The options of the column types are documented in their sections: [Booleans](#booleans),
+[Collections](#collections), [Formatting dates](#formatting-dates), [Enums](#enums),
+[Formatting numbers](#formatting-numbers) and [Nested tables](#nested-tables).
+
+## Collections
+
+`CollectionType` renders an iterable as a list of cells in one column, by default separated by `, `. Each entry
+is rendered with the `entry_type` (default `TextType`) and its `entry_options`:
+
+```php
+$builder->add('publishedAt', CollectionType::class, [
+    'property_path' => 'editions',
+    'entry_type' => DateTimeType::class,
+    'entry_options' => ['property_path' => 'publishedAt', 'format' => 'Y'],
+]);
+```
+
+The separator is the block `collection_separator`, which you can override in your theme.
+
+## Nested tables
+
+The column type `MichaelKaefer\Table\ColumnType\TableType` (not to be confused with the table type
+`MichaelKaefer\Table\TableType\TableType`) renders an iterable of rows as a table in the cell. The option
+`table_type` is required, `table_options` are the options of the nested table:
+
+```php
+use MichaelKaefer\Table\ColumnType\TableType;
+
+$builder->add('books', TableType::class, [
+    'table_type' => BookTableType::class,
+    'table_options' => ['head' => false],
+]);
 ```
 
 ## Sorting, filtering and pagination
@@ -351,6 +482,41 @@ michael_kaefer_table:
         # Fallback to the base theme
         - '@MichaelKaeferTable/table.html.twig'
 ```
+
+## Theme blocks
+
+The themes are searched in the given order for each block, so a theme only has to define the blocks it changes.
+A table is rendered with these blocks:
+
+| Block                                           | Renders                                                       |
+|-------------------------------------------------|---------------------------------------------------------------|
+| `table`                                         | The table, calls `table_head`, `table_body` and `table_foot`  |
+| `table_head`, `table_body`, `table_foot`        | `<thead>`, `<tbody>` and `<tfoot>` with their rows            |
+| `empty_table`                                   | The row of a table without rows, see [Empty tables](#empty-tables) |
+| `rows`, `row`, `cells`                          | The rows and the cells of a row                               |
+| `cell`                                          | A `<td>`, or a `<th>` for head cells                          |
+| `cell_content`                                  | The content of a cell, calls the block of the column type     |
+| `{prefix}_cell`, `{prefix}_head`, `{prefix}_foot` | The content of a body, head or foot cell of a column type   |
+| `empty_cell`                                    | The content of body cells whose data is `null`                |
+| `collection_separator`                          | The separator between the entries of a `CollectionType` cell  |
+| `attributes`                                    | The HTML attributes of the `attr` variable                    |
+
+The block prefix of a column type is its short class name without the suffix `Type` in snake case, e.g.
+`date_time` for `DateTimeType`. Override `getBlockPrefix()` to change it. If a theme has no block for a type, the
+blocks of its parents are used: a body cell of a `DateTimeType` column is rendered with `date_time_cell`, else
+`text_cell`, else `column_cell`.
+
+In the cell blocks the variables of the `CellView` are available directly:
+
+| Variable   | Content                                                                                   |
+|------------|-------------------------------------------------------------------------------------------|
+| `value`    | The transformed value, the label in head and foot cells                                   |
+| `data`     | The data before the column type transformed it (body cells only)                          |
+| `attr`     | The HTML attributes of the cell                                                           |
+| `head`     | Whether the cell is rendered as a head cell                                               |
+| `is_empty` | Whether the data is `null`                                                                |
+
+Column types and extensions can add more variables in `buildView()`, `buildHeadView()` and `buildFootView()`.
 
 ## Creating a custom `ColumnType`
 
@@ -913,6 +1079,56 @@ All exceptions thrown by this package implement `MichaelKaefer\Table\Exception\E
 building a cell (including errors of your own column types, transformers and getters) are wrapped in a
 `CellException` that names the column and the row. The original error is available via `getPrevious()`.
 Invalid options throw the exceptions of the OptionsResolver component.
+
+## Testing your types
+
+The component provides two PHPUnit test cases for your own types and extensions. Both create the factories
+without a container; register the types with dependencies, the extensions and the translator by overriding
+`getTableTypes()`, `getTableTypeExtensions()`, `getColumnTypes()`, `getColumnTypeExtensions()` and `getTranslator()`.
+
+`ColumnTypeTestCase` creates single cells. Errors of the column type are thrown directly, not wrapped in a
+`CellException`:
+
+```php
+use MichaelKaefer\Table\Test\ColumnTypeTestCase;
+
+final class LinkTypeTest extends ColumnTypeTestCase
+{
+    protected function getColumnTypes(): array
+    {
+        return [new LinkType($this->createStub(UrlGeneratorInterface::class))];
+    }
+
+    public function testLinkAttributes(): void
+    {
+        $cell = $this->createCellView(LinkType::class, new Author(1, 'Jane'), ['link_attr' => ['class' => 'author']]);
+
+        $this->assertSame(['class' => 'author'], $cell->vars['link_attr']);
+    }
+}
+```
+
+- `createCellView($type, $data, $options)` creates a body cell with `$data` as its data
+- `createCellViewFromRow($type, $row, $name, $options)` reads the data from a row, like in a table
+- `createHeadCellView($type, $name, $options)` creates a head cell
+
+`TableIntegrationTestCase` creates whole tables:
+
+```php
+use MichaelKaefer\Table\Test\TableIntegrationTestCase;
+
+final class BookTableTypeTest extends TableIntegrationTestCase
+{
+    public function testColumns(): void
+    {
+        $view = $this->createTableView(BookTableType::class, []);
+
+        $this->assertSame([['id', 'title', 'categories']], self::rowValues($view->vars['head']));
+    }
+}
+```
+
+`cells()`, `cellValues()` and `rowValues()` extract the cells and values of rows and `CollectionType` cells.
 
 ## Testing
 
