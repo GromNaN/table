@@ -80,10 +80,7 @@ final readonly class ConsoleRenderer implements RendererInterface
         return $table;
     }
 
-    /**
-     * Like the Markdown theme, nothing is rendered without columns and without
-     * head, body and empty message.
-     */
+    /** Matches the Markdown theme, which renders nothing for an empty table. */
     private static function hasContent(TableView $view): bool
     {
         return $view->vars['columns'] > 0
@@ -101,19 +98,14 @@ final readonly class ConsoleRenderer implements RendererInterface
         );
     }
 
-    /**
-     * Returns the content of a cell, escaped for the output formatter.
-     */
     private function content(CellView $cell): string
     {
         $value = $cell->vars['value'];
 
         return match (true) {
             null === $value => '',
-            // TableType: the nested table is rendered in the cell, the table helper supports multi-line cells.
-            // Its output is escaped again, as the formatter already removed the escaping of its values.
+            // The formatter already unescaped the nested table's values
             $value instanceof TableView => OutputFormatter::escape(\rtrim($this->render($value), "\n")),
-            // CollectionType: a list of cell views
             \is_array($value) => \implode(', ', \array_map(fn (mixed $entry): string => $entry instanceof CellView ? $this->content($entry) : throw self::unexpectedType($entry), $value)),
             \is_scalar($value) || $value instanceof \Stringable => OutputFormatter::escape((string) $value),
             default => throw self::unexpectedType($value),
