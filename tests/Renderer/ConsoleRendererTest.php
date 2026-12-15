@@ -228,7 +228,7 @@ final class ConsoleRendererTest extends TableIntegrationTestCase
     public function testThemesAreNotSupported(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIs('does not support themes');
+        $this->expectExceptionMessageIs(\sprintf('The "%s" does not support themes.', ConsoleRenderer::class));
 
         new ConsoleRenderer()->render(new TableView(), []);
     }
@@ -241,7 +241,7 @@ final class ConsoleRendererTest extends TableIntegrationTestCase
         ]);
 
         $this->expectException(UnexpectedTypeException::class);
-        $this->expectExceptionMessageIs('Could not render a cell value of type "stdClass"');
+        $this->expectExceptionMessageIs('Could not render a cell value of type "stdClass". Expected a scalar, a Stringable, a TableView or an array of CellViews.');
 
         new ConsoleRenderer()->render($view);
     }

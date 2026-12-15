@@ -5,6 +5,7 @@ namespace MichaelKaefer\Table\Tests;
 use MichaelKaefer\Table\AbstractColumnType;
 use MichaelKaefer\Table\AbstractTableType;
 use MichaelKaefer\Table\CellContext;
+use MichaelKaefer\Table\CellViewFactory;
 use MichaelKaefer\Table\ColumnType\CollectionType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TableType as TableColumnType;
@@ -14,6 +15,7 @@ use MichaelKaefer\Table\Exception\LogicException;
 use MichaelKaefer\Table\Exception\UnexpectedTypeException;
 use MichaelKaefer\Table\RowView;
 use MichaelKaefer\Table\TableBuilder;
+use MichaelKaefer\Table\TableFactoryBuilder;
 use MichaelKaefer\Table\Tables;
 use MichaelKaefer\Table\TableType\TableType;
 use MichaelKaefer\Table\TableView;
@@ -339,7 +341,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
             ->getTable();
 
         $this->expectException(UnexpectedTypeException::class);
-        $this->expectExceptionMessage('The "row_attr" callable must return an array, "string" returned for the row "0".');
+        $this->expectExceptionMessageIs('The "row_attr" callable must return an array, "string" returned for the row "0".');
 
         $this->tableViewFactory->create($table, [['name' => 'a']]);
     }
@@ -382,7 +384,7 @@ final class TableViewFactoryTest extends TableIntegrationTestCase
         $table = $this->tableFactory->create(TableType::class, ['empty_message' => new TranslatableLabel('table.empty')]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('The empty message of the table is translatable, but no translator is configured.');
+        $this->expectExceptionMessageIs(\sprintf('The empty message of the table is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', CellViewFactory::class, TableFactoryBuilder::class));
 
         Tables::createTableFactoryBuilder()->getTableViewFactory()->create($table, []);
     }
