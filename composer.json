@@ -22,7 +22,8 @@
         "ext-intl": "To format dates and numbers locale aware with the date_format and time_format options of DateTimeType and the locale_aware option of NumberType",
         "twig/twig": "^3.31",
         "symfony/dependency-injection": "^8.1",
-        "symfony/translation-contracts": "^3.6"
+        "symfony/translation-contracts": "^3.6",
+        "symfony/console": "^8.1.2"
     },
     "autoload": {
         "psr-4": {
@@ -41,7 +42,8 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
         "symfony/translation-contracts": "^3.6",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "symfony/console": "^8.1.2"
     },
     "extra": {
         "branch-alias": {

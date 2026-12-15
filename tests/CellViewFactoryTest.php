@@ -2,10 +2,12 @@
 
 namespace MichaelKaefer\Table\Tests;
 
+use MichaelKaefer\Table\CellViewFactory;
 use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\Exception\LogicException;
+use MichaelKaefer\Table\TableFactoryBuilder;
 use MichaelKaefer\Table\Test\ColumnTypeTestCase;
 use MichaelKaefer\Table\Tests\Fixture\Person;
 use MichaelKaefer\Table\Tests\Fixture\PersonCountry;
@@ -104,7 +106,7 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
     public function testTranslatableLabelWithoutTranslator(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('The label of the column "name" is translatable, but no translator is configured.');
+        $this->expectExceptionMessageIs(\sprintf('The label of the column "name" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', CellViewFactory::class, TableFactoryBuilder::class));
 
         $this->createHeadCellView(TextType::class, 'name', ['label' => new TranslatableLabel('label.name')]);
     }
@@ -112,7 +114,7 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
     public function testTranslatableValueWithoutTranslator(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('A value of the column "active" is translatable, but no translator is configured.');
+        $this->expectExceptionMessageIs(\sprintf('A value of the column "active" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', CellViewFactory::class, TableFactoryBuilder::class));
 
         $this->createCellViewFromRow(BooleanType::class, new Person(active: true), 'active', ['true_value' => new TranslatableLabel('yes')]);
     }
@@ -120,7 +122,7 @@ final class CellViewFactoryTest extends ColumnTypeTestCase
     public function testTranslatableEmptyValueWithoutTranslator(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('The empty value of the column "name" is translatable, but no translator is configured.');
+        $this->expectExceptionMessageIs(\sprintf('The empty value of the column "name" is translatable, but no translator is configured. Install "symfony/translation-contracts" and pass a translator to the "%s" (e.g. with "%s::setTranslator()").', CellViewFactory::class, TableFactoryBuilder::class));
 
         $this->createCellViewFromRow(TextType::class, new Person(), 'name', ['empty_value' => new TranslatableLabel('empty')]);
     }

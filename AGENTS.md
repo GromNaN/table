@@ -17,7 +17,7 @@ tables and columns are configured through types, options, extensions and inherit
   Types inherit options and behaviour from their parent via `getParent()`; `ColumnType\ColumnType` and `TableType\TableType` are the roots.
 - **Type extensions**: `AbstractTableTypeExtension` and `AbstractColumnTypeExtension` modify existing types.
 - **Flow**: `TableFactory` creates a table from a type via `TableBuilder`, `TableViewFactory` turns it plus an iterable into a
-  `TableView` with `RowView`s and `CellView`s, a `RendererInterface` (e.g. `Renderer\TwigRenderer`) renders the view.
+  `TableView` with `RowView`s and `CellView`s, a `RendererInterface` (`Renderer\TwigRenderer`, or `Renderer\ConsoleRenderer` for the Console table helper) renders the view.
 - **Entry points**: `Tables::createTableFactoryBuilder()` without a container, `DependencyInjection\Compiler\AsTableTypePass` with Symfony DI.
 
 Supporting directories:
