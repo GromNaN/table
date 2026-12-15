@@ -64,6 +64,7 @@ Then create a `TableView` object and pass it to Twig:
 namespace App\Controller;
 
 use App\Entity\Book;
+use Doctrine\ORM\EntityManagerInterface;
 use MichaelKaefer\Table\TableFactoryInterface;
 use MichaelKaefer\Table\TableViewFactoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -141,12 +142,9 @@ Instead of using attributes to configure your table you can create a `TableType`
 namespace App\Table\TableType;
 
 use MichaelKaefer\Table\AbstractTableType;
-use MichaelKaefer\Table\ColumnType\BooleanType;
 use MichaelKaefer\Table\ColumnType\CollectionType;
-use MichaelKaefer\Table\ColumnType\DateTimeType;
 use MichaelKaefer\Table\ColumnType\TextType;
 use MichaelKaefer\Table\TableBuilder;
-use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class BookTableType extends AbstractTableType
 {
@@ -313,7 +311,14 @@ new ConsoleRenderer()->createTable($tableView, $output)
 
 ## Creating a custom theme
 
-The component provides four themes. Your app configures which should be used in `config/packages/michael_kaefer_table.yaml`:
+The component provides four themes:
+
+- `@MichaelKaeferTable/table.html.twig` - plain HTML, the base of the other HTML themes
+- `@MichaelKaeferTable/bootstrap_5.html.twig`
+- `@MichaelKaeferTable/bootstrap_6.html.twig`
+- `@MichaelKaeferTable/table.md.twig` - Markdown (see [Rendering Markdown](#rendering-markdown))
+
+With the bundle your app configures which should be used in `config/packages/michael_kaefer_table.yaml`:
 
 ```yaml
 michael_kaefer_table:
@@ -322,6 +327,7 @@ michael_kaefer_table:
         # Or one of the following
         # - '@MichaelKaeferTable/bootstrap_5.html.twig'
         # - '@MichaelKaeferTable/bootstrap_6.html.twig'
+        # - '@MichaelKaeferTable/table.md.twig'
 ```
 
 If you want to render your custom column types or overwrite base themes
@@ -408,17 +414,23 @@ Use it:
 namespace App\Entity;
 
 use App\Table\ColumnType\LinkType;
+use Doctrine\Common\Collections\Collection;
 use MichaelKaefer\Table\Attribute\AsTableType;
 use MichaelKaefer\Table\Attribute\TableColumn;
+use MichaelKaefer\Table\ColumnType\CollectionType;
 
 #[AsTableType]
 final class Book
 {
+    #[TableColumn(LinkType::class, [
+        'link_attr' => ['class' => 'my-class-name'],
+    ])]
+    private Author $author;
+
+    // The type is reusable, e.g. for a link to each category of the book
     #[TableColumn(CollectionType::class, [
         'entry_type' => LinkType::class,
-        'entry_options' => [
-            'link_attr' => ['class' => 'my-class-name'],
-        ],
+        'entry_options' => ['route' => 'app_category_show'],
     ])]
     private Collection $categories;
 }
@@ -477,14 +489,23 @@ final class SortableExtension extends AbstractColumnTypeExtension
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefault('sortable', false)->setAllowedTypes('sortable', 'bool');
+        $resolver
+            ->setDefault('sort', null)
+            ->setAllowedTypes('sort', ['null', 'string'])
+            ->setInfo('sort', 'The value of the "sort" query parameter that sorts by this column. Null if not sortable.');
     }
 
     public function buildHeadView(CellView $view, array $options): void
     {
-        $view->vars['sort_url'] = $options['sortable'] ? '?'.\http_build_query(['sort' => $view->vars['value']]) : null;
+        $query = $this->requestStack->getCurrentRequest()?->query->all() ?? [];
+
+        $view->vars['sort_url'] = null !== $options['sort'] ? '?'.\http_build_query(['sort' => $options['sort']] + $query) : null;
     }
 }
+```
+
+```php
+$builder->add('title', TextType::class, ['sort' => 'title']);
 ```
 
 ```twig
@@ -493,8 +514,8 @@ final class SortableExtension extends AbstractColumnTypeExtension
 {%- endblock column_head -%}
 ```
 
-Sorting the data itself is up to your app, as the component only gets an iterable (see
-[Sorting, filtering and pagination](#sorting-filtering-and-pagination)).
+The sort key is an option instead of the label, as labels can be translated. Sorting the data itself is up to
+your app, as the component only gets an iterable (see [Sorting, filtering and pagination](#sorting-filtering-and-pagination)).
 
 ## Booleans
 
@@ -566,7 +587,8 @@ The `case_label` option overrides both for a column. If the data are the values 
 cases (e.g. rows fetched as arrays), set the `class` option:
 
 ```php
-$builder->add('[status]', EnumType::class, [
+$builder->add('status', EnumType::class, [
+    'property_path' => '[status]',
     'class' => Status::class,
     'case_label' => fn (Status $status): string => ucfirst($status->value),
 ]);
@@ -646,7 +668,13 @@ option. The number of columns is available as `columns`:
 Table type extensions allow to add columns to one or multiple tables:
 
 ```php
-use App\Table\TableType;
+namespace App\Table\Extension;
+
+use App\Entity\Page;
+use App\Table\TableType\BookTableType;
+use MichaelKaefer\Table\AbstractTableTypeExtension;
+use MichaelKaefer\Table\ColumnType\DateTimeType;
+use MichaelKaefer\Table\TableBuilder;
 
 final class CreationDateExtension extends AbstractTableTypeExtension
 {
@@ -683,10 +711,11 @@ public function buildTable(TableBuilder $builder, array $options): void
 Column types can be changed application wide by using column type extensions:
 
 ```php
-namespace App\Table\TableType;
+namespace App\Table\Extension;
 
 use MichaelKaefer\Table\AbstractColumnTypeExtension;
 use MichaelKaefer\Table\ColumnType\BooleanType;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class BooleanExtension extends AbstractColumnTypeExtension
 {
@@ -844,23 +873,36 @@ to their class, for both the table and its columns:
 $this->tableFactory->create(BookTableType::class, ['data_class' => Book::class]);
 ```
 
+For example, an extension translating the labels of all columns without an explicit `label` with the key
+`{class}.{column}`, e.g. `book.title`. It uses the `data_class` of the columns, which only tables defined with
+`#[AsTableType]` set automatically:
+
 ```php
+use MichaelKaefer\Table\AbstractColumnTypeExtension;
+use MichaelKaefer\Table\CellView;
+use MichaelKaefer\Table\ColumnType\ColumnType;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 final class ClassLabelExtension extends AbstractColumnTypeExtension
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function getExtendedTypes(): iterable
     {
         yield ColumnType::class;
     }
 
-    public function configureOptions(OptionsResolver $resolver): void
+    public function buildHeadView(CellView $view, array $options): void
     {
-        $resolver->addNormalizer('label', static function (Options $options, mixed $label): mixed {
-            if (null !== $label || null === $options['data_class']) {
-                return $label;
-            }
+        if (null !== $options['label'] || null === $options['data_class']) {
+            return;
+        }
 
-            return (new \ReflectionClass($options['data_class']))->getShortName().'.'.$options['property_path'];
-        });
+        // Without a "label" option the value of a head cell is the name of the column
+        $class = \strtolower((new \ReflectionClass($options['data_class']))->getShortName());
+        $view->vars['value'] = $this->translator->trans($class.'.'.$view->vars['value'], domain: 'tables');
     }
 }
 ```
