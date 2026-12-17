@@ -55,6 +55,9 @@ jobs:
                     - description: 'Lowest deps'
                       php: '8.4'
                       dependencies: lowest
+                    - description: 'Symfony 7.4'
+                      php: '8.4'
+                      symfony: 7.4.*
                     - description: 'Symfony 8.1'
                       php: '8.4'
                       symfony: 8.1.*

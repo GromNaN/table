@@ -45,6 +45,7 @@ An extensible component for rendering tables.
   - [Sorting, filtering and pagination](#sorting-filtering-and-pagination)
   - [Exceptions](#exceptions)
   - [Testing your types](#testing-your-types)
+  - [Symfony bundle](#symfony-bundle)
 - [Usage without Symfony](#usage-without-symfony)
 - [Development](#development)
   - [Running the tests](#running-the-tests)
@@ -1146,6 +1147,55 @@ final class BookTableTypeTest extends TableIntegrationTestCase
 ```
 
 `cells()`, `cellValues()` and `rowValues()` extract the cells and values of rows and `CollectionType` cells.
+
+### Symfony bundle
+
+The package ships a bundle that wires the table component into Symfony's dependency injection container. It is
+located in `src/MichaelKaeferTableBundle.php`, so Symfony Flex detects and enables it automatically. The bundle
+needs `symfony/http-kernel` and `symfony/config`; without Flex, enable it in `config/bundles.php`:
+
+```php
+return [
+    // ...
+    MichaelKaefer\Table\MichaelKaeferTableBundle::class => ['all' => true],
+];
+```
+
+The bundle registers the built-in column types, the accessors, the `PropertyTypeGuesser` and the Twig extension as
+services and exposes three public factories:
+
+- `TableFactoryInterface` creates a table configuration from a table type
+- `TableViewFactoryInterface` creates a table view from a table configuration and an iterable
+- `RendererInterface` renders a table view with the `TwigRenderer`
+
+Types and accessors are autoconfigured: any service implementing `TableTypeInterface`, `ColumnTypeInterface`,
+`AccessorInterface`, one of their extension interfaces or `ColumnTypeGuesserInterface` is tagged and picked up by
+the registry. A plain PHP class with the `#[AsTableType]` attribute is registered as a table type automatically.
+
+To render a table in a controller, inject the factories, build the view and pass it to a Twig template that uses
+the `table` function:
+
+```php
+use MichaelKaefer\Table\TableViewFactoryInterface;
+
+public function index(TableViewFactoryInterface $tableViewFactory): Response
+{
+    $tableConfig = ...;
+    $tableView = $tableViewFactory->create($tableConfig, $this->books);
+
+    return $this->render('books.html.twig', ['table' => $tableView]);
+}
+```
+
+The templates of the package are mapped to the Twig namespace `MichaelKaeferTable` automatically by TwigBundle.
+The default theme can be changed in `config/packages/michael_kaefer_table.yaml`:
+
+```yaml
+michael_kaefer_table:
+    themes:
+        - '@MichaelKaeferTable/bootstrap_5.html.twig'
+        - 'table/my_theme.html.twig'
+```
 
 ## Usage without Symfony
 
