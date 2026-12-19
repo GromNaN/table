@@ -24,7 +24,10 @@
         "symfony/dependency-injection": "^7.4 || ^8.0",
         "symfony/http-kernel": "^7.4 || ^8.0",
         "symfony/translation-contracts": "^3.6",
-        "symfony/console": "^8.1.2"
+        "symfony/console": "^7.4.15 || ^8.1.2"
+    },
+    "conflict": {
+        "symfony/property-info": "<6.4.8"
     },
     "autoload": {
         "psr-4": {
@@ -49,6 +52,6 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "symfony/translation-contracts": "^3.6",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "symfony/console": "^8.1.2"
+        "symfony/console": "^7.4.15 || ^8.1.2"
     }
 }
